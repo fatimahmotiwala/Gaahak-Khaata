@@ -9,15 +9,17 @@ import { getItem, setItem } from '../utils/storage';
 const LANG_KEY = 'gk_lang';
 const URDU_FONT_ID = 'gk-urdu-font';
 
-// Urdu is normally written in the Nastaliq style. That font is large, so we only
-// download it when someone actually picks Urdu. If it cannot load (no internet),
-// the phone's own Urdu/Arabic font is used instead (see --font-ur in index.css).
+// Urdu fonts are large, so we only download them when someone actually picks Urdu.
+//   Naskh    = the screens (same height as English text, so nothing moves when you switch)
+//   Nastaliq = the shop sign (the classic curly Urdu style)
+// If they cannot load (no internet), the phone's own Urdu/Arabic font is used instead (see index.css).
 function loadUrduFont() {
   if (document.getElementById(URDU_FONT_ID)) return;
   const link = document.createElement('link');
   link.id = URDU_FONT_ID;
   link.rel = 'stylesheet';
-  link.href = 'https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap';
+  link.href =
+    'https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap';
   document.head.appendChild(link);
 }
 
