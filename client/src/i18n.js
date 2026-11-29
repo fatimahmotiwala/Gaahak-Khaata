@@ -57,6 +57,22 @@ export const dictionaries = {
     credit: 'Credit',
     payment: 'Payment',
     balance: 'Balance',
+
+    // Customers screen
+    add: 'Add',
+    addCustomer: 'Add customer',
+    editCustomer: 'Edit customer',
+    customerName: 'Customer name',
+    phoneOptional: 'Phone (optional)',
+    notesOptional: 'Notes (optional)',
+    searchPlaceholder: 'Name or phone',
+    onlyOwing: 'Only customers who owe',
+    noCustomers: 'No customers found. Tap Add to create one.',
+    noMatches: 'No customer matches your search.',
+    errCustomerName: "Enter the customer's name.",
+    owes: 'Owes',
+    advance: 'Paid in advance',
+    allClear: 'All clear',
   },
 
   ur: {
@@ -98,6 +114,22 @@ export const dictionaries = {
     credit: 'ادھار',
     payment: 'وصولی',
     balance: 'بقایا',
+
+    // Customers screen
+    add: 'نیا',
+    addCustomer: 'نیا گاہک',
+    editCustomer: 'گاہک میں تبدیلی',
+    customerName: 'گاہک کا نام',
+    phoneOptional: 'فون (ضروری نہیں)',
+    notesOptional: 'نوٹ (ضروری نہیں)',
+    searchPlaceholder: 'نام یا فون',
+    onlyOwing: 'صرف بقایا والے گاہک',
+    noCustomers: 'کوئی گاہک نہیں ملا۔ نیا گاہک بنانے کے لیے "نیا" دبائیں۔',
+    noMatches: 'آپ کی تلاش سے کوئی گاہک نہیں ملا۔',
+    errCustomerName: 'گاہک کا نام لکھیں۔',
+    owes: 'بقایا',
+    advance: 'پیشگی',
+    allClear: 'حساب صاف',
   },
 
   ru: {
@@ -139,5 +171,21 @@ export const dictionaries = {
     credit: 'Udhaar',
     payment: 'Wasooli',
     balance: 'Baqaya',
+
+    // Customers screen
+    add: 'Naya',
+    addCustomer: 'Naya gaahak',
+    editCustomer: 'Gaahak mein tabdeeli',
+    customerName: 'Gaahak ka naam',
+    phoneOptional: 'Phone (zaroori nahi)',
+    notesOptional: 'Note (zaroori nahi)',
+    searchPlaceholder: 'Naam ya phone',
+    onlyOwing: 'Sirf baqaya wale gaahak',
+    noCustomers: 'Koi gaahak nahi mila. Naya gaahak banane ke liye "Naya" dabayein.',
+    noMatches: 'Aap ki talash se koi gaahak nahi mila.',
+    errCustomerName: 'Gaahak ka naam likhein.',
+    owes: 'Baqaya',
+    advance: 'Peshgi',
+    allClear: 'Hisaab saaf',
   },
 };
