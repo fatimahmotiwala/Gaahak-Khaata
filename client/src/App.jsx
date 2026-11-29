@@ -1,21 +1,39 @@
-import { useEffect, useState } from 'react';
+// All the screens (routes) of the app in one place.
 
-function App() {
-  const [status, setStatus] = useState('Checking...');
+import { Navigate, Route, Routes } from 'react-router-dom';
+import RequireLogin from './components/RequireLogin';
+import ProtectedLayout from './components/ProtectedLayout';
+import Login from './pages/Login';
+import Signup from './pages/Signup';
+import ChooseShop from './pages/ChooseShop';
+import Dashboard from './pages/Dashboard';
+import Customers from './pages/Customers';
+import CustomerPage from './pages/CustomerPage';
+import Statement from './pages/Statement';
 
-  useEffect(() => {
-    fetch('/api/health')
-      .then((res) => res.text())
-      .then((text) => setStatus(text))
-      .catch(() => setStatus('Server not reachable'));
-  }, []);
-
+export default function App() {
   return (
-    <div style={{ padding: 24 }}>
-      <h1>Gaahak Khaata</h1>
-      <p>Server says: {status}</p>
-    </div>
+    <Routes>
+      {/* Open to everyone (no login needed) */}
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Signup />} />
+      {/* The customer's link. Public, so it is NOT inside the login guard. */}
+      <Route path="/statement/:token" element={<Statement />} />
+
+      {/* You must be logged in (phone number) for everything below */}
+      <Route element={<RequireLogin />}>
+        <Route path="/choose-shop" element={<ChooseShop />} />
+
+        {/* ...and you must have a shop open for these. They get the top bar + bottom nav. */}
+        <Route element={<ProtectedLayout />}>
+          <Route index element={<Dashboard />} />
+          <Route path="customers" element={<Customers />} />
+          <Route path="customers/:id" element={<CustomerPage />} />
+        </Route>
+      </Route>
+
+      {/* Any unknown address goes home */}
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }
-
-export default App;
