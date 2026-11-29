@@ -114,7 +114,7 @@ p { margin: 0 0 8px; }
 
 /* ----- Forms ----- */
 .field { display: block; margin-bottom: 14px; }
-.field > span { display: block; margin-bottom: 4px; font-weight: 600; } /* every input has a visible label */
+.field > span, .field > label { display: block; margin-bottom: 4px; font-weight: 600; } /* every input has a visible label */
 .field input, .field textarea, .field select {
   width: 100%; min-height: var(--tap);
   padding: 10px 12px;
@@ -126,6 +126,99 @@ p { margin: 0 0 8px; }
   outline: none; border-color: var(--plum);
 }
 .error { color: var(--owe); font-weight: 600; } /* red error text */
+
+/* Password box with the Show / Hide button beside it */
+.password-row { display: flex; gap: 8px; }
+.password-row input { flex: 1; min-width: 0; }
+.password-row .chip { min-height: var(--tap); color: var(--plum); }
+
+/* ----- Login / Signup / Choose shop ----- */
+/* The picture at the top: a night street (HeroBackdrop) with the shop in front.
+   The street fills the whole width; on a phone only its middle part is shown. */
+.auth-hero { position: relative; height: 260px; overflow: hidden; background: #5b1a3c; }
+.hero-scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero-shop {
+  position: absolute; left: 50%; bottom: 28px; /* stands on the pavement */
+  transform: translateX(-50%);
+  width: min(80%, 340px); height: auto;
+}
+.sign-text { font-family: inherit; }
+
+/* The form card slides up over the pavement */
+.auth-body {
+  position: relative;
+  max-width: var(--maxw); margin: -18px auto 0;
+  padding: 0 16px 32px;
+}
+.auth-body .card { box-shadow: 0 8px 24px rgba(43, 16, 34, 0.18); }
+.auth-title { margin-bottom: 14px; }
+
+/* Text for screen readers only (not shown on screen) */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* The shop's lights switch on once when the page opens */
+.glow { animation: lights-on 1.2s ease-out both; }
+@keyframes lights-on { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .glow { animation: none; } }
+.center { text-align: center; margin-top: 14px; }
+a { color: var(--plum); font-weight: 600; }
+
+/* ----- Language buttons (English / اردو / Roman Urdu) ----- */
+.lang-options { display: flex; gap: 8px; direction: ltr; } /* same order (English, اردو, Roman Urdu) in every language */
+.lang-row { justify-content: center; margin-top: 14px; }
+.lang-stack { flex-direction: column; }
+.lang-btn {
+  min-height: 40px; padding: 4px 16px;
+  background: transparent; border: 1px solid var(--line); border-radius: 999px;
+  color: var(--ink); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+}
+.lang-btn.active { background: var(--plum); border-color: var(--plum); color: #fff; }
+.lang-stack .lang-btn { min-height: 56px; font-size: 1.1rem; border-radius: var(--radius); margin-bottom: 8px; }
+
+/* ----- Urdu script: right-to-left layout and an Urdu font ----- */
+/* Nastaliq (the usual Urdu handwriting style) is loaded only when Urdu is chosen.
+   If it is missing, the phone's own Urdu / Arabic font is used.
+   NOTE: we match lang='ur' exactly. Roman Urdu is lang='ur-Latn' and must NOT get this font. */
+:root {
+  --font-ur: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Urdu Typesetting', 'Noto Naskh Arabic', 'Segoe UI', Tahoma, sans-serif;
+  --font-latin: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+[lang='ur'] { font-family: var(--font-ur); }
+.lang-btn[lang='en'] { font-family: var(--font-latin); } /* "English" and "Roman Urdu" stay in the normal font */
+
+/* Nastaliq letters are tall and look smaller than Latin ones, so Urdu gets
+   slightly bigger text and more room between lines, or it looks cramped */
+html[lang='ur'] body { font-family: var(--font-ur); font-size: 17px; line-height: 1.7; } /* body sets its own font, so name it here too */
+html[lang='ur'] h1, html[lang='ur'] h2 { line-height: 1.7; }
+html[lang='ur'] h2 { font-size: 1.3rem; }
+html[lang='ur'] .field { margin-bottom: 10px; }
+html[lang='ur'] .field > span, html[lang='ur'] .field > label { margin-bottom: 14px; } /* the tail of letters like ن and ر hangs low, so leave room above the box */
+html[lang='ur'] .btn, html[lang='ur'] .chip, html[lang='ur'] .shop-option { padding-top: 2px; padding-bottom: 10px; } /* Nastaliq sits low, so lift it to the middle */
+
+/* Things that must read the same way in both directions */
+[dir='rtl'] .field input[dir='ltr'] { text-align: right; } /* phone and password sit on the right edge */
+[dir='rtl'] .chevron { display: inline-block; transform: scaleX(-1); } /* the › arrow points left */
+
+/* A plain text button that looks like a link (e.g. "Log out") */
+.link-button {
+  min-height: var(--tap); padding: 0 12px;
+  background: none; border: 0; color: var(--plum);
+  font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer;
+}
+
+/* One row per shop on the "Choose your shop" screen */
+.shop-option {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; min-height: 56px; margin-bottom: 10px; padding: 10px 16px;
+  background: var(--cream); border: 2px solid var(--line); border-radius: var(--radius);
+  color: var(--ink); font: inherit; font-weight: 700; text-align: start; cursor: pointer;
+}
+.shop-option:active { border-color: var(--plum); }
+.shop-option:disabled { opacity: 0.6; cursor: not-allowed; }
+.shop-option-name { overflow: hidden; text-overflow: ellipsis; }
 
 /* ----- Loading / empty / error messages ----- */
 .state { text-align: center; color: var(--muted); padding: 32px 16px; }
