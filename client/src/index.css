@@ -1,0 +1,152 @@
+/* ===== Gaahak Khaata styles =====
+   Written for PHONES first (360px wide). Bigger screens just centre the content.
+   All colours are defined once below; use var(--name) everywhere else. */
+
+:root {
+  --plum: #5b1a3c;       /* headers, main buttons */
+  --plum-dark: #431229;
+  --gold: #f5a623;       /* accent */
+  --cream: #f8f1e3;      /* page background */
+  --card: #ffffff;
+  --ink: #2b2230;        /* normal text */
+  --muted: #6f6577;      /* less important text */
+  --owe: #b5391b;        /* money the customer owes (red) */
+  --clear: #2b7a5f;      /* paid / all clear (green) */
+  --line: #e6dccb;       /* borders */
+  --radius: 14px;
+  --tap: 48px;           /* minimum height of anything you tap */
+  --maxw: 480px;         /* content never gets wider than this */
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 16px; /* 16px+ stops iPhones zooming in when you tap a field */
+  line-height: 1.45;
+}
+
+h1 { font-size: 1.4rem; margin: 0 0 8px; color: var(--plum); }
+h2 { font-size: 1.1rem; margin: 0; color: var(--plum); }
+p { margin: 0 0 8px; }
+.muted { color: var(--muted); }
+
+/* ----- Layout ----- */
+.app-shell { min-height: 100dvh; display: flex; flex-direction: column; }
+
+.page {
+  width: 100%;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 16px;
+  padding-bottom: 96px; /* room so the bottom nav never covers content */
+}
+
+/* ----- Top bar ----- */
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 12px;
+  background: var(--plum);
+  color: #fff;
+}
+.shop-switch {
+  display: flex; align-items: center; gap: 6px;
+  min-height: var(--tap); min-width: 0;
+  background: none; border: 0; color: inherit;
+  font: inherit; font-weight: 700; font-size: 1.05rem; cursor: pointer;
+}
+.shop-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topbar-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+/* ----- Bottom navigation ----- */
+.bottom-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: flex; justify-content: center;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom); /* keeps it clear of the phone's home bar */
+}
+.nav-item {
+  flex: 1; max-width: calc(var(--maxw) / 2);
+  min-height: 60px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  color: var(--muted); text-decoration: none; font-size: 0.8rem; font-weight: 600;
+}
+.nav-item svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nav-item.active { color: var(--plum); }
+
+/* ----- Cards ----- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+/* ----- Buttons ----- */
+.btn {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; min-height: var(--tap);
+  padding: 10px 16px;
+  border: 2px solid transparent; border-radius: var(--radius);
+  font: inherit; font-weight: 700; cursor: pointer;
+}
+.btn-big { min-height: 56px; font-size: 1.1rem; } /* the main actions */
+.btn-primary { background: var(--plum); color: #fff; }
+.btn-primary:active { background: var(--plum-dark); }
+.btn-gold { background: var(--gold); color: var(--ink); }
+.btn-ghost { background: transparent; color: var(--plum); border-color: var(--plum); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; } /* e.g. while waiting for the server */
+
+/* Small rounded buttons (language, log out, close) */
+.chip {
+  min-height: 36px; padding: 4px 12px;
+  border: 1px solid currentColor; border-radius: 999px;
+  background: transparent; color: inherit;
+  font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+}
+.sheet .chip { color: var(--plum); }
+
+/* ----- Forms ----- */
+.field { display: block; margin-bottom: 14px; }
+.field > span { display: block; margin-bottom: 4px; font-weight: 600; } /* every input has a visible label */
+.field input, .field textarea, .field select {
+  width: 100%; min-height: var(--tap);
+  padding: 10px 12px;
+  border: 2px solid var(--line); border-radius: var(--radius);
+  background: #fff; color: var(--ink);
+  font: inherit;
+}
+.field input:focus, .field textarea:focus, .field select:focus {
+  outline: none; border-color: var(--plum);
+}
+.error { color: var(--owe); font-weight: 600; } /* red error text */
+
+/* ----- Loading / empty / error messages ----- */
+.state { text-align: center; color: var(--muted); padding: 32px 16px; }
+.state .error { margin-bottom: 12px; }
+
+/* ----- Money colours (always show + or - too, not only colour) ----- */
+.owe { color: var(--owe); }
+.clear { color: var(--clear); }
+
+/* ----- Bottom sheet (slide-up form) ----- */
+.sheet-backdrop {
+  position: fixed; inset: 0; z-index: 20;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(43, 34, 48, 0.55);
+}
+.sheet {
+  width: 100%; max-width: var(--maxw); max-height: 90dvh; overflow-y: auto;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  background: var(--card);
+  border-radius: var(--radius) var(--radius) 0 0;
+  animation: slide-up 0.2s ease-out;
+}
+.sheet-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+@keyframes slide-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
