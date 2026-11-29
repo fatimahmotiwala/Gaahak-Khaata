@@ -133,25 +133,86 @@ p { margin: 0 0 8px; }
 .password-row .chip { min-height: var(--tap); color: var(--plum); }
 
 /* ----- Login / Signup / Choose shop ----- */
-/* The picture at the top: a night street (HeroBackdrop) with the shop in front.
-   The street fills the whole width; on a phone only its middle part is shown. */
-.auth-hero { position: relative; height: 260px; overflow: hidden; background: #5b1a3c; }
-.hero-scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.hero-shop {
-  position: absolute; left: 50%; bottom: 28px; /* stands on the pavement */
-  transform: translateX(-50%);
-  width: min(80%, 340px); height: auto;
+/* THE BACKGROUND: a night street with pieces of the shop around it.
+   On a phone it fills the whole screen and stays still while the card scrolls over it. */
+.auth-scene {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden;
+  /* sky: dark at the top, warmer near the street */
+  background: linear-gradient(to bottom, #35102a 0%, #5b1a3c 50%, #8a3158 calc(100% - 120px), #8a3158 100%);
+}
+.scene-sky { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.scene-bunting { display: none; } /* phone: the awning, sign and lanterns already fill the top, so no flags */
+.scene-moon { position: absolute; top: 148px; right: 10px; width: 70px; height: 70px; display: block; }
+.scene-skyline { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 260px; display: block; }
+
+/* Shop pieces. Awning across the top, with the sign and lanterns hanging from it */
+.scene-awning { position: absolute; top: 0; left: 0; width: 100%; height: 58px; display: block; filter: drop-shadow(0 4px 6px rgba(20, 6, 14, 0.45)); }
+.scene-sign {
+  position: absolute; top: 40px; left: 50%; transform: translateX(-50%);
+  width: min(76%, 280px); height: auto; display: block;
+  filter: drop-shadow(0 4px 6px rgba(20, 6, 14, 0.4));
 }
 .sign-text { font-family: inherit; }
+.scene-lantern { position: absolute; top: 40px; width: 34px; height: auto; display: block; overflow: visible; } /* visible = the glow isn't cut off */
+.lantern-left { left: 10px; }
+.lantern-right { right: 10px; }
 
-/* The form card slides up over the pavement */
-.auth-body {
-  position: relative;
-  max-width: var(--maxw); margin: -18px auto 0;
-  padding: 0 16px 32px;
+/* Counter along the bottom with the things on it */
+.scene-plank {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 28px;
+  background: linear-gradient(#e0a24f, #c98a3d 30%, #a56d28);
+  border-top: 3px solid #f0bd72;
 }
-.auth-body .card { box-shadow: 0 8px 24px rgba(43, 16, 34, 0.18); }
+.scene-counter {
+  position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%);
+  width: min(100%, 460px); height: auto; display: block;
+}
+
+/* THE FORM: a white card floating over the picture.
+   The top padding keeps it clear of the awning and the sign. */
+.auth-panel {
+  position: relative; z-index: 1;
+  min-height: 100dvh;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  padding: 160px 16px 104px;
+}
+.auth-body { width: 100%; max-width: var(--maxw); }
+.auth-body .card { margin-bottom: 0; box-shadow: 0 10px 30px rgba(20, 6, 14, 0.4); }
 .auth-title { margin-bottom: 14px; }
+.auth-lang { margin-top: 18px; padding-top: 4px; border-top: 1px solid var(--line); }
+
+/* The whole shop front is only for laptops (hidden on a phone) */
+.scene-shopfront { display: none; }
+
+/* LAPTOP: one wide street. The whole shop stands on the pavement on the left
+   and the login card sits beside it, in the same scene (no separate half). */
+@media (min-width: 1100px) {
+  /* the phone's shop pieces are not needed: the full shop replaces them */
+  .scene-awning, .scene-sign, .scene-lantern, .scene-plank, .scene-counter { display: none; }
+  .scene-shopfront {
+    display: block; position: absolute;
+    left: clamp(24px, 7vw, 160px); bottom: 34px; /* stands on the pavement */
+    width: clamp(460px, 42vw, 720px); height: auto;
+    filter: drop-shadow(0 6px 14px rgba(20, 6, 14, 0.45));
+  }
+  .scene-bunting { display: block; position: absolute; top: 0; left: 0; width: 100%; height: 92px; } /* laptop: one string across the very top of the street */
+  /* the moon sits in the open sky between the shop and the card (not behind the card) */
+  .scene-moon { top: clamp(100px, 14vh, 160px); left: 50%; margin-left: -60px; right: auto; width: 120px; height: 120px; }
+  .scene-skyline { height: clamp(320px, 50vh, 520px); }
+  .auth-panel {
+    justify-content: flex-end; /* the card stands near the pavement, like the shop */
+    padding: 40px clamp(24px, 7vw, 140px) 76px;
+  }
+  /* margin-left:auto keeps the card on the RIGHT in Urdu too (right-to-left would flip a flex alignment) */
+  .auth-body { max-width: 430px; margin-left: auto; }
+  /* the card looks like a board in the same street: warm paper, gold edge, light spilling out */
+  .auth-body .card {
+    background: rgba(248, 241, 227, 0.97);
+    border: 3px solid var(--gold);
+    box-shadow: 0 0 0 8px rgba(245, 166, 35, 0.14), 0 0 70px rgba(245, 166, 35, 0.3), 0 18px 40px rgba(20, 6, 14, 0.5);
+  }
+  .auth-body .field input { background: #fff; }
+}
 
 /* Text for screen readers only (not shown on screen) */
 .sr-only {
@@ -179,24 +240,27 @@ a { color: var(--plum); font-weight: 600; }
 .lang-stack .lang-btn { min-height: 56px; font-size: 1.1rem; border-radius: var(--radius); margin-bottom: 8px; }
 
 /* ----- Urdu script: right-to-left layout and an Urdu font ----- */
-/* Nastaliq (the usual Urdu handwriting style) is loaded only when Urdu is chosen.
-   If it is missing, the phone's own Urdu / Arabic font is used.
-   NOTE: we match lang='ur' exactly. Roman Urdu is lang='ur-Latn' and must NOT get this font. */
+/* GOAL: switching language changes ONLY the words. Every box, button and gap stays the same size.
+   So the screens use Naskh for Urdu (a flat style that is the same height as English text).
+   The tall, curly Nastaliq style is kept only for the shop sign, which has a fixed-size board.
+   Both fonts are loaded only when Urdu is chosen; if missing, the phone's own Urdu / Arabic font is used.
+   NOTE: we match lang='ur' exactly. Roman Urdu is lang='ur-Latn' and must NOT get these fonts. */
 :root {
-  --font-ur: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Urdu Typesetting', 'Noto Naskh Arabic', 'Segoe UI', Tahoma, sans-serif;
+  --font-ur: 'Noto Naskh Arabic', 'Segoe UI', Tahoma, 'Arial', sans-serif;
+  --font-nastaliq: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Urdu Typesetting', 'Noto Naskh Arabic', sans-serif;
   --font-latin: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 [lang='ur'] { font-family: var(--font-ur); }
+/* body sets its own font, so name it here too.
+   Urdu letters look small, so the text is bigger (18px, not 16px) BUT the line height is shrunk to match,
+   so each line takes exactly the same height as in English (18 x 1.29 = 16 x 1.45 = 23.2px). Nothing moves. */
+html[lang='ur'] body { font-family: var(--font-ur); font-size: 18px; line-height: 1.29; }
+html[lang='ur'] h2 { font-size: 1.25rem; line-height: 1.275; } /* 20px x 1.275 = 17.6px x 1.45 = 25.5px, same as English */
+html[lang='ur'] .chip { font-size: 0.95rem; }
+html[lang='ur'] .btn-big { font-size: 1.25rem; line-height: 1.1; } /* big buttons have a fixed height, so the bigger Urdu text fits without growing them */
+html[lang='ur'] .lang-btn[lang='ur'] { font-size: 1.05rem; } /* "اردو" on its button; the button height is fixed, so it cannot grow */
+html[lang='ur'] .sign-text { font-family: var(--font-nastaliq); } /* only the sign uses Nastaliq */
 .lang-btn[lang='en'] { font-family: var(--font-latin); } /* "English" and "Roman Urdu" stay in the normal font */
-
-/* Nastaliq letters are tall and look smaller than Latin ones, so Urdu gets
-   slightly bigger text and more room between lines, or it looks cramped */
-html[lang='ur'] body { font-family: var(--font-ur); font-size: 17px; line-height: 1.7; } /* body sets its own font, so name it here too */
-html[lang='ur'] h1, html[lang='ur'] h2 { line-height: 1.7; }
-html[lang='ur'] h2 { font-size: 1.3rem; }
-html[lang='ur'] .field { margin-bottom: 10px; }
-html[lang='ur'] .field > span, html[lang='ur'] .field > label { margin-bottom: 14px; } /* the tail of letters like ن and ر hangs low, so leave room above the box */
-html[lang='ur'] .btn, html[lang='ur'] .chip, html[lang='ur'] .shop-option { padding-top: 2px; padding-bottom: 10px; } /* Nastaliq sits low, so lift it to the middle */
 
 /* Things that must read the same way in both directions */
 [dir='rtl'] .field input[dir='ltr'] { text-align: right; } /* phone and password sit on the right edge */
