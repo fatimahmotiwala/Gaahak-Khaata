@@ -21,6 +21,7 @@ export default function Customers() {
 
   const [search, setSearch] = useState('');
   const [owingOnly, setOwingOnly] = useState(false);
+  const [showArchived, setShowArchived] = useState(false); // archived customers are hidden unless asked for
   const [sheetOpen, setSheetOpen] = useState(false);
 
   const [reloadKey, setReloadKey] = useState(0); // change it to ask the server again
@@ -34,7 +35,7 @@ export default function Customers() {
   const searchForServer = useDebouncedValue(cleaned, 300);
 
   // A name for "the question we are asking right now". When it changes, a new request starts.
-  const requestKey = `${searchForServer}|${owingOnly}|${reloadKey}`;
+  const requestKey = `${searchForServer}|${owingOnly}|${showArchived}|${reloadKey}`;
 
   // The latest answer we received, and which question it was an answer to
   const [result, setResult] = useState({ key: null, customers: null, error: '' });
@@ -48,6 +49,7 @@ export default function Customers() {
         const params = new URLSearchParams();
         if (searchForServer) params.set('search', searchForServer);
         if (owingOnly) params.set('owing', 'true');
+        if (showArchived) params.set('archived', 'true');
         const query = params.toString();
         const data = await api(`/customers${query ? `?${query}` : ''}`);
         if (!ignore) setResult({ key: requestKey, customers: data.customers, error: '' });
@@ -62,7 +64,7 @@ export default function Customers() {
     return () => {
       ignore = true;
     };
-  }, [searchForServer, owingOnly, reloadKey, requestKey]);
+  }, [searchForServer, owingOnly, showArchived, reloadKey, requestKey]);
 
   const customers = result.customers; // null = nothing loaded yet
   const loading = result.key !== requestKey; // true while the newest question is unanswered
@@ -102,6 +104,12 @@ export default function Customers() {
         <span>{t('onlyOwing')}</span>
       </label>
 
+      {/* Tick box: look at archived customers instead (they can be unarchived on their own page) */}
+      <label className="check-row">
+        <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
+        <span>{t('showArchived')}</span>
+      </label>
+
       {/* The list. Order of checks: error, first load, empty, then the rows. */}
       {error && !customers && <ErrorMessage message={error} onRetry={() => setReloadKey((k) => k + 1)} />}
       {!error && customers === null && <Loading />}
@@ -112,7 +120,7 @@ export default function Customers() {
           {error && <ErrorMessage message={error} onRetry={() => setReloadKey((k) => k + 1)} />}
 
           {customers.length === 0 ? (
-            <Empty text={filtering ? t('noMatches') : t('noCustomers')} />
+            <Empty text={filtering ? t('noMatches') : showArchived ? t('noArchived') : t('noCustomers')} />
           ) : (
             // While a newer search is loading, the old rows stay (slightly faded) so nothing jumps around
             <ul className={`customer-list${loading ? ' is-loading' : ''}`} aria-busy={loading}>

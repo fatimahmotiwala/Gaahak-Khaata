@@ -123,6 +123,7 @@ p { margin: 0 0 8px; }
   background: #fff; color: var(--ink);
   font: inherit;
 }
+.field input:disabled { background: #efe8da; color: var(--muted); }
 .field input:focus, .field textarea:focus, .field select:focus {
   outline: none; border-color: var(--plum);
 }
@@ -350,3 +351,39 @@ html[lang='ur'] .sign-text { font-family: var(--font-nastaliq); } /* only the si
 }
 .sheet-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 @keyframes slide-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+/* ----- Customer page ----- */
+.page-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.page-title { margin: 0; font-size: 1.35rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.customer-details { margin-bottom: 8px; }
+.customer-details p { margin: 0 0 2px; }
+.archived-tag { color: var(--owe); font-weight: 600; }
+
+.balance-card {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 18px 16px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.balance-amount { font-size: 2rem; font-weight: 800; line-height: 1.2; }
+.balance-word { font-weight: 600; }
+
+.action-row .btn-big { padding: 10px 8px; font-size: 1rem; }
+.action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 8px; }
+.section-title { font-size: 1.1rem; margin: 16px 0 8px; }
+
+.entry-list { list-style: none; margin: 0; padding: 0; }
+.entry { margin-bottom: 8px; padding: 10px 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.entry-top, .entry-mid { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.entry-date { color: var(--muted); font-size: 0.9rem; }
+.entry-amount { font-weight: 800; }
+.entry-note { min-width: 0; overflow-wrap: anywhere; }
+.entry-balance { flex-shrink: 0; font-size: 0.9rem; }
+.entry-void { min-height: 32px; margin-top: 2px; padding: 0; font-size: 0.85rem; }
+/* A voided entry stays visible but faded and struck through, with the reason in red */
+.entry-voided { opacity: 0.6; }
+.entry-voided .entry-amount, .entry-voided .entry-note { text-decoration: line-through; }
+.void-reason { margin: 4px 0 0; color: var(--owe); font-weight: 600; font-size: 0.9rem; }
+
+.quick-reasons .chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quick-reasons { display: flex; flex-wrap: wrap; gap: 8px; margin: -6px 0 14px; }
+.page-links { display: flex; justify-content: center; gap: 24px; margin-top: 24px; }
