@@ -1,0 +1,309 @@
+/* ===== Gaahak Khaata styles =====
+   Written for PHONES first (360px wide). Bigger screens just centre the content.
+   All colours are defined once below; use var(--name) everywhere else. */
+
+:root {
+  --plum: #5b1a3c;       /* headers, main buttons */
+  --plum-dark: #431229;
+  --gold: #f5a623;       /* accent */
+  --cream: #f8f1e3;      /* page background */
+  --card: #ffffff;
+  --ink: #2b2230;        /* normal text */
+  --muted: #6f6577;      /* less important text */
+  --owe: #b5391b;        /* money the customer owes (red) */
+  --clear: #2b7a5f;      /* paid / all clear (green) */
+  --line: #e6dccb;       /* borders */
+  --radius: 14px;
+  --tap: 48px;           /* minimum height of anything you tap */
+  --maxw: 480px;         /* content never gets wider than this */
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 16px; /* 16px+ stops iPhones zooming in when you tap a field */
+  line-height: 1.45;
+}
+
+h1 { font-size: 1.4rem; margin: 0 0 8px; color: var(--plum); }
+h2 { font-size: 1.1rem; margin: 0; color: var(--plum); }
+p { margin: 0 0 8px; }
+.muted { color: var(--muted); }
+
+/* ----- Layout ----- */
+.app-shell { min-height: 100dvh; display: flex; flex-direction: column; }
+
+.page {
+  width: 100%;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 16px;
+  padding-bottom: 96px; /* room so the bottom nav never covers content */
+}
+
+/* ----- Top bar ----- */
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 12px;
+  background: var(--plum);
+  color: #fff;
+}
+.shop-switch {
+  display: flex; align-items: center; gap: 6px;
+  min-height: var(--tap); min-width: 0;
+  background: none; border: 0; color: inherit;
+  font: inherit; font-weight: 700; font-size: 1.05rem; cursor: pointer;
+}
+.shop-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.topbar-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+/* ----- Bottom navigation ----- */
+.bottom-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: flex; justify-content: center;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom); /* keeps it clear of the phone's home bar */
+}
+.nav-item {
+  flex: 1; max-width: calc(var(--maxw) / 2);
+  min-height: 60px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  color: var(--muted); text-decoration: none; font-size: 0.8rem; font-weight: 600;
+}
+.nav-item svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nav-item.active { color: var(--plum); }
+
+/* ----- Cards ----- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+/* ----- Buttons ----- */
+.btn {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; min-height: var(--tap);
+  padding: 10px 16px;
+  border: 2px solid transparent; border-radius: var(--radius);
+  font: inherit; font-weight: 700; cursor: pointer;
+}
+.btn-big { min-height: 56px; font-size: 1.1rem; } /* the main actions */
+.btn-primary { background: var(--plum); color: #fff; }
+.btn-primary:active { background: var(--plum-dark); }
+.btn-gold { background: var(--gold); color: var(--ink); }
+.btn-ghost { background: transparent; color: var(--plum); border-color: var(--plum); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; } /* e.g. while waiting for the server */
+
+/* Small rounded buttons (language, log out, close) */
+.chip {
+  min-height: 36px; padding: 4px 12px;
+  border: 1px solid currentColor; border-radius: 999px;
+  background: transparent; color: inherit;
+  font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+}
+.sheet .chip { color: var(--plum); }
+
+/* ----- Forms ----- */
+.field { display: block; margin-bottom: 14px; }
+.field > span, .field > label { display: block; margin-bottom: 4px; font-weight: 600; } /* every input has a visible label */
+.field input, .field textarea, .field select {
+  width: 100%; min-height: var(--tap);
+  padding: 10px 12px;
+  border: 2px solid var(--line); border-radius: var(--radius);
+  background: #fff; color: var(--ink);
+  font: inherit;
+}
+.field input:focus, .field textarea:focus, .field select:focus {
+  outline: none; border-color: var(--plum);
+}
+.error { color: var(--owe); font-weight: 600; } /* red error text */
+
+/* Password box with the Show / Hide button beside it */
+.password-row { display: flex; gap: 8px; }
+.password-row input { flex: 1; min-width: 0; }
+.password-row .chip { min-height: var(--tap); color: var(--plum); }
+
+/* ----- Login / Signup / Choose shop ----- */
+/* THE BACKGROUND: a night street with pieces of the shop around it.
+   On a phone it fills the whole screen and stays still while the card scrolls over it. */
+.auth-scene {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden;
+  /* sky: dark at the top, warmer near the street */
+  background: linear-gradient(to bottom, #35102a 0%, #5b1a3c 50%, #8a3158 calc(100% - 120px), #8a3158 100%);
+}
+.scene-sky { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.scene-bunting { display: none; } /* phone: the awning, sign and lanterns already fill the top, so no flags */
+.scene-moon { position: absolute; top: 148px; right: 10px; width: 70px; height: 70px; display: block; }
+.scene-skyline { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 260px; display: block; }
+
+/* Shop pieces. Awning across the top, with the sign and lanterns hanging from it */
+.scene-awning { position: absolute; top: 0; left: 0; width: 100%; height: 58px; display: block; filter: drop-shadow(0 4px 6px rgba(20, 6, 14, 0.45)); }
+.scene-sign {
+  position: absolute; top: 40px; left: 50%; transform: translateX(-50%);
+  width: min(76%, 280px); height: auto; display: block;
+  filter: drop-shadow(0 4px 6px rgba(20, 6, 14, 0.4));
+}
+.sign-text { font-family: inherit; }
+.scene-lantern { position: absolute; top: 40px; width: 34px; height: auto; display: block; overflow: visible; } /* visible = the glow isn't cut off */
+.lantern-left { left: 10px; }
+.lantern-right { right: 10px; }
+
+/* Counter along the bottom with the things on it */
+.scene-plank {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 28px;
+  background: linear-gradient(#e0a24f, #c98a3d 30%, #a56d28);
+  border-top: 3px solid #f0bd72;
+}
+.scene-counter {
+  position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%);
+  width: min(100%, 460px); height: auto; display: block;
+}
+
+/* THE FORM: a white card floating over the picture.
+   The top padding keeps it clear of the awning and the sign. */
+.auth-panel {
+  position: relative; z-index: 1;
+  min-height: 100dvh;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  padding: 160px 16px 104px;
+}
+.auth-body { width: 100%; max-width: var(--maxw); }
+.auth-body .card { margin-bottom: 0; box-shadow: 0 10px 30px rgba(20, 6, 14, 0.4); }
+.auth-title { margin-bottom: 14px; }
+.auth-lang { margin-top: 18px; padding-top: 4px; border-top: 1px solid var(--line); }
+
+/* The whole shop front is only for laptops (hidden on a phone) */
+.scene-shopfront { display: none; }
+
+/* LAPTOP: one wide street. The whole shop stands on the pavement on the left
+   and the login card sits beside it, in the same scene (no separate half). */
+@media (min-width: 1100px) {
+  /* the phone's shop pieces are not needed: the full shop replaces them */
+  .scene-awning, .scene-sign, .scene-lantern, .scene-plank, .scene-counter { display: none; }
+  .scene-shopfront {
+    display: block; position: absolute;
+    left: clamp(24px, 7vw, 160px); bottom: 34px; /* stands on the pavement */
+    width: clamp(460px, 42vw, 720px); height: auto;
+    filter: drop-shadow(0 6px 14px rgba(20, 6, 14, 0.45));
+  }
+  .scene-bunting { display: block; position: absolute; top: 0; left: 0; width: 100%; height: 92px; } /* laptop: one string across the very top of the street */
+  /* the moon sits in the open sky between the shop and the card (not behind the card) */
+  .scene-moon { top: clamp(100px, 14vh, 160px); left: 50%; margin-left: -60px; right: auto; width: 120px; height: 120px; }
+  .scene-skyline { height: clamp(320px, 50vh, 520px); }
+  .auth-panel {
+    justify-content: flex-end; /* the card stands near the pavement, like the shop */
+    padding: 40px clamp(24px, 7vw, 140px) 76px;
+  }
+  /* margin-left:auto keeps the card on the RIGHT in Urdu too (right-to-left would flip a flex alignment) */
+  .auth-body { max-width: 430px; margin-left: auto; }
+  /* the card looks like a board in the same street: warm paper, gold edge, light spilling out */
+  .auth-body .card {
+    background: rgba(248, 241, 227, 0.97);
+    border: 3px solid var(--gold);
+    box-shadow: 0 0 0 8px rgba(245, 166, 35, 0.14), 0 0 70px rgba(245, 166, 35, 0.3), 0 18px 40px rgba(20, 6, 14, 0.5);
+  }
+  .auth-body .field input { background: #fff; }
+}
+
+/* Text for screen readers only (not shown on screen) */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* The shop's lights switch on once when the page opens */
+.glow { animation: lights-on 1.2s ease-out both; }
+@keyframes lights-on { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .glow { animation: none; } }
+.center { text-align: center; margin-top: 14px; }
+a { color: var(--plum); font-weight: 600; }
+
+/* ----- Language buttons (English / اردو / Roman Urdu) ----- */
+.lang-options { display: flex; gap: 8px; direction: ltr; } /* same order (English, اردو, Roman Urdu) in every language */
+.lang-row { justify-content: center; margin-top: 14px; }
+.lang-stack { flex-direction: column; }
+.lang-btn {
+  min-height: 40px; padding: 4px 16px;
+  background: transparent; border: 1px solid var(--line); border-radius: 999px;
+  color: var(--ink); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+}
+.lang-btn.active { background: var(--plum); border-color: var(--plum); color: #fff; }
+.lang-stack .lang-btn { min-height: 56px; font-size: 1.1rem; border-radius: var(--radius); margin-bottom: 8px; }
+
+/* ----- Urdu script: right-to-left layout and an Urdu font ----- */
+/* GOAL: switching language changes ONLY the words. Every box, button and gap stays the same size.
+   So the screens use Naskh for Urdu (a flat style that is the same height as English text).
+   The tall, curly Nastaliq style is kept only for the shop sign, which has a fixed-size board.
+   Both fonts are loaded only when Urdu is chosen; if missing, the phone's own Urdu / Arabic font is used.
+   NOTE: we match lang='ur' exactly. Roman Urdu is lang='ur-Latn' and must NOT get these fonts. */
+:root {
+  --font-ur: 'Noto Naskh Arabic', 'Segoe UI', Tahoma, 'Arial', sans-serif;
+  --font-nastaliq: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Urdu Typesetting', 'Noto Naskh Arabic', sans-serif;
+  --font-latin: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+[lang='ur'] { font-family: var(--font-ur); }
+/* body sets its own font, so name it here too.
+   Urdu letters look small, so the text is bigger (18px, not 16px) BUT the line height is shrunk to match,
+   so each line takes exactly the same height as in English (18 x 1.29 = 16 x 1.45 = 23.2px). Nothing moves. */
+html[lang='ur'] body { font-family: var(--font-ur); font-size: 18px; line-height: 1.29; }
+html[lang='ur'] h2 { font-size: 1.25rem; line-height: 1.275; } /* 20px x 1.275 = 17.6px x 1.45 = 25.5px, same as English */
+html[lang='ur'] .chip { font-size: 0.95rem; }
+html[lang='ur'] .btn-big { font-size: 1.25rem; line-height: 1.1; } /* big buttons have a fixed height, so the bigger Urdu text fits without growing them */
+html[lang='ur'] .lang-btn[lang='ur'] { font-size: 1.05rem; } /* "اردو" on its button; the button height is fixed, so it cannot grow */
+html[lang='ur'] .sign-text { font-family: var(--font-nastaliq); } /* only the sign uses Nastaliq */
+.lang-btn[lang='en'] { font-family: var(--font-latin); } /* "English" and "Roman Urdu" stay in the normal font */
+
+/* Things that must read the same way in both directions */
+[dir='rtl'] .field input[dir='ltr'] { text-align: right; } /* phone and password sit on the right edge */
+[dir='rtl'] .chevron { display: inline-block; transform: scaleX(-1); } /* the › arrow points left */
+
+/* A plain text button that looks like a link (e.g. "Log out") */
+.link-button {
+  min-height: var(--tap); padding: 0 12px;
+  background: none; border: 0; color: var(--plum);
+  font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer;
+}
+
+/* One row per shop on the "Choose your shop" screen */
+.shop-option {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; min-height: 56px; margin-bottom: 10px; padding: 10px 16px;
+  background: var(--cream); border: 2px solid var(--line); border-radius: var(--radius);
+  color: var(--ink); font: inherit; font-weight: 700; text-align: start; cursor: pointer;
+}
+.shop-option:active { border-color: var(--plum); }
+.shop-option:disabled { opacity: 0.6; cursor: not-allowed; }
+.shop-option-name { overflow: hidden; text-overflow: ellipsis; }
+
+/* ----- Loading / empty / error messages ----- */
+.state { text-align: center; color: var(--muted); padding: 32px 16px; }
+.state .error { margin-bottom: 12px; }
+
+/* ----- Money colours (always show + or - too, not only colour) ----- */
+.owe { color: var(--owe); }
+.clear { color: var(--clear); }
+
+/* ----- Bottom sheet (slide-up form) ----- */
+.sheet-backdrop {
+  position: fixed; inset: 0; z-index: 20;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(43, 34, 48, 0.55);
+}
+.sheet {
+  width: 100%; max-width: var(--maxw); max-height: 90dvh; overflow-y: auto;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  background: var(--card);
+  border-radius: var(--radius) var(--radius) 0 0;
+  animation: slide-up 0.2s ease-out;
+}
+.sheet-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+@keyframes slide-up { from { transform: translateY(100%); } to { transform: translateY(0); } }

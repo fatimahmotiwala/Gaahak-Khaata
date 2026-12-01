@@ -1,0 +1,143 @@
+// All words shown on screen live here, in three languages:
+//   en = English
+//   ur = Urdu, written in Urdu script (reads right to left)
+//   ru = Roman Urdu (Urdu written with English letters)
+// Screens never hard-code text: they use t('key') instead.
+// If a word is missing in a language, the app shows the English one,
+// so nothing is ever blank.
+//
+// TODO: ask real shopkeepers which words feel natural, then fix these.
+
+// The picker shows each language in its OWN script, so people can find theirs.
+// "short" is used on the small button in the top bar.
+export const LANGUAGES = [
+  { code: 'en', label: 'English', short: 'English' },
+  { code: 'ur', label: 'اردو', short: 'اردو' },
+  { code: 'ru', label: 'Roman Urdu', short: 'Roman' },
+];
+
+export const dictionaries = {
+  en: {
+    appName: 'Gaahak Khaata',
+    dashboard: 'Dashboard',
+    customers: 'Customers',
+    logout: 'Log out',
+    switchShop: 'Switch shop',
+    language: 'Language',
+    loading: 'Loading...',
+    comingSoon: 'Coming soon',
+    tryAgain: 'Try again',
+
+    login: 'Log in',
+    signup: 'Create account',
+    phone: 'Phone number',
+    password: 'Password',
+    shopName: 'Shop name',
+    chooseShop: 'Choose your shop',
+    addShop: 'Add another shop',
+
+    show: 'Show',
+    hide: 'Hide',
+    pleaseWait: 'Please wait...',
+    noAccount: 'New here?',
+    haveAccount: 'Already have an account?',
+    noShops: 'You have no shops yet. Add one below.',
+    current: 'Open now',
+    back: 'Back',
+
+    // Form errors. If MIN_PASSWORD_LENGTH changes (utils/validation.js), change the 8 here too.
+    errPhone: 'Enter a valid phone number, like 0300-1234567.',
+    errPasswordEmpty: 'Enter your password.',
+    errPasswordShort: 'Password must be at least 8 characters.',
+    errShopName: 'Enter your shop name.',
+
+    save: 'Save',
+    cancel: 'Cancel',
+    close: 'Close',
+    credit: 'Credit',
+    payment: 'Payment',
+    balance: 'Balance',
+  },
+
+  ur: {
+    appName: 'گاہک کھاتہ',
+    dashboard: 'حساب',
+    customers: 'گاہک',
+    logout: 'لاگ آؤٹ',
+    switchShop: 'دکان بدلیں',
+    language: 'زبان',
+    loading: 'انتظار کریں...',
+    comingSoon: 'جلد آ رہا ہے',
+    tryAgain: 'دوبارہ کوشش کریں',
+
+    login: 'لاگ اِن',
+    signup: 'نیا کھاتہ بنائیں',
+    phone: 'فون نمبر',
+    password: 'پاس ورڈ',
+    shopName: 'دکان کا نام',
+    chooseShop: 'اپنی دکان چنیں',
+    addShop: 'نئی دکان شامل کریں',
+
+    show: 'دکھائیں',
+    hide: 'چھپائیں',
+    pleaseWait: 'انتظار کریں...',
+    noAccount: 'نئے ہیں؟',
+    haveAccount: 'پہلے سے کھاتہ ہے؟',
+    noShops: 'ابھی کوئی دکان نہیں۔ نیچے سے شامل کریں۔',
+    current: 'کھلی ہوئی ہے',
+    back: 'واپس',
+
+    errPhone: 'درست فون نمبر لکھیں، جیسے 0300-1234567۔',
+    errPasswordEmpty: 'اپنا پاس ورڈ لکھیں۔',
+    errPasswordShort: 'پاس ورڈ کم از کم 8 حروف کا ہونا چاہیے۔',
+    errShopName: 'دکان کا نام لکھیں۔',
+
+    save: 'محفوظ کریں',
+    cancel: 'منسوخ کریں',
+    close: 'بند کریں',
+    credit: 'ادھار',
+    payment: 'وصولی',
+    balance: 'بقایا',
+  },
+
+  ru: {
+    appName: 'Gaahak Khaata',
+    dashboard: 'Hisaab',
+    customers: 'Gaahak',
+    logout: 'Logout',
+    switchShop: 'Dukaan badlein',
+    language: 'Zubaan',
+    loading: 'Ruk jayein...',
+    comingSoon: 'Jald aa raha hai',
+    tryAgain: 'Dobara koshish karein',
+
+    login: 'Login',
+    signup: 'Naya khaata banayein',
+    phone: 'Phone number',
+    password: 'Password',
+    shopName: 'Dukaan ka naam',
+    chooseShop: 'Apni dukaan chunein',
+    addShop: 'Nayi dukaan shamil karein',
+
+    show: 'Dikhayein',
+    hide: 'Chupayein',
+    pleaseWait: 'Ruk jayein...',
+    noAccount: 'Naye hain?',
+    haveAccount: 'Pehle se khaata hai?',
+    noShops: 'Abhi koi dukaan nahi. Neeche se shamil karein.',
+    current: 'Khuli hui hai',
+    back: 'Wapas',
+
+    errPhone: 'Sahi phone number likhein, jaise 0300-1234567.',
+    errPasswordEmpty: 'Apna password likhein.',
+    errPasswordShort: 'Password kam az kam 8 huroof ka hona chahiye.',
+    errShopName: 'Dukaan ka naam likhein.',
+
+    save: 'Mehfooz karein',
+    cancel: 'Cancel',
+    close: 'Band karein',
+    credit: 'Udhaar',
+    payment: 'Wasooli',
+    balance: 'Baqaya',
+  },
+};
