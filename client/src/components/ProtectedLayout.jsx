@@ -1,11 +1,12 @@
 // Guard #2 + the shared frame for logged-in screens.
 // Needs a shop to be chosen. If none is open yet -> "choose your shop" screen.
-// Otherwise: top bar + the screen + bottom navigation.
+// Otherwise: the menu (top bar + navigation) and the screen.
 
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import TopBar from './TopBar';
 import BottomNav from './BottomNav';
+import FlagString from './FlagString';
 
 export default function ProtectedLayout() {
   const { shop } = useAuth();
@@ -14,11 +15,18 @@ export default function ProtectedLayout() {
 
   return (
     <div className="app-shell">
-      <TopBar />
-      <main className="page">
-        <Outlet />
-      </main>
-      <BottomNav />
+      {/* One group for the top bar + navigation: a side menu on a laptop, top and bottom bars on a phone */}
+      <div className="sidebar">
+        <TopBar />
+        <BottomNav />
+      </div>
+      {/* The flags hang over the top of every screen */}
+      <div className="content-col">
+        <FlagString />
+        <main className="page">
+          <Outlet />
+        </main>
+      </div>
     </div>
   );
 }

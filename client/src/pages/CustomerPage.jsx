@@ -9,6 +9,7 @@ import { formatDate, formatMoney, formatPhone } from '../utils/format';
 import BottomSheet from '../components/BottomSheet';
 import CustomerForm from '../components/CustomerForm';
 import EntryForm from '../components/EntryForm';
+import ShareBox from '../components/ShareBox';
 import Field from '../components/Field';
 import { Empty, ErrorMessage, Loading } from '../components/States';
 
@@ -102,6 +103,9 @@ export default function CustomerPage() {
     <div className="page">
       <BackBar title={customer.name} />
 
+      {/* On a laptop these are two columns: details on the side, history beside them. On a phone they stack. */}
+      <div className="customer-cols">
+      <div className="customer-side">
       <div className="customer-details">
         {customer.phone && (
           <p dir="ltr" className="muted">
@@ -132,6 +136,12 @@ export default function CustomerPage() {
         </button>
       </div>
 
+      {/* Link the customer can open to see their account (no login needed) */}
+      <ShareBox customer={customer} balance={balance} onChanged={reload} />
+
+      </div>
+
+      <div className="customer-history">
       <h2 className="section-title">{t('history')}</h2>
       {history.length === 0 ? (
         <Empty text={t('noEntries')} />
@@ -159,6 +169,8 @@ export default function CustomerPage() {
           {archiveError}
         </p>
       )}
+      </div>
+      </div>
 
       <BottomSheet open={sheet === 'credit'} title={t('addCredit')} onClose={() => setSheet(null)}>
         <EntryForm

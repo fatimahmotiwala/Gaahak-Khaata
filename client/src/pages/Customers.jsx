@@ -78,6 +78,11 @@ export default function Customers() {
 
   const filtering = searchForServer !== '' || owingOnly;
 
+  // Total owed by the customers shown (only those who owe). Added in paisa so there are no rounding surprises.
+  const totalOwed = customers
+    ? customers.reduce((sum, c) => sum + (Number(c.balance) > 0 ? Math.round(Number(c.balance) * 100) : 0), 0) / 100
+    : 0;
+
   return (
     <div className="page">
       <h1 className="sr-only">{t('customers')}</h1>
@@ -124,11 +129,24 @@ export default function Customers() {
           ) : (
             // While a newer search is loading, the old rows stay (slightly faded) so nothing jumps around
             <ul className={`customer-list${loading ? ' is-loading' : ''}`} aria-busy={loading}>
+              {/* Column titles, like the printed top of a ledger page (laptop only) */}
+              <li className="ledger-head" aria-hidden="true">
+                <span>{t('customers')}</span>
+                <span>{t('colStatus')}</span>
+                <span>{t('colBalance')}</span>
+              </li>
               {customers.map((c) => (
-                <li key={c.id}>
+                <li key={c.id} className="ledger-line">
                   <CustomerRow customer={c} />
                 </li>
               ))}
+              {/* The total at the foot of the page, with a double line above it */}
+              <li className="ledger-total">
+                <span>{t('totalOwed')}</span>
+                <span className="owe" dir="ltr">
+                  {formatMoney(totalOwed)}
+                </span>
+              </li>
             </ul>
           )}
         </>
