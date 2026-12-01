@@ -179,6 +179,17 @@ p { margin: 0 0 8px; }
 .auth-body { width: 100%; max-width: var(--maxw); }
 .auth-body .card { margin-bottom: 0; box-shadow: 0 10px 30px rgba(20, 6, 14, 0.4); }
 .auth-title { margin-bottom: 14px; }
+
+/* Card heading with a round back arrow before it (Choose-shop when a shop is already open) */
+.auth-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.back-btn {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 44px; height: 44px; border: 2px solid var(--plum); border-radius: 50%;
+  color: var(--plum); background: transparent;
+}
+.back-btn:active { background: var(--cream); }
+.back-icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+[dir='rtl'] .back-icon { transform: scaleX(-1); } /* in Urdu "back" points right */
 .auth-lang { margin-top: 18px; padding-top: 4px; border-top: 1px solid var(--line); }
 
 /* The whole shop front is only for laptops (hidden on a phone) */

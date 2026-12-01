@@ -3,7 +3,7 @@
 // or add another shop. Also reached by tapping the shop name in the top bar.
 
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useLanguage } from '../hooks/useLanguage';
 import { formatPhone } from '../utils/format';
@@ -59,7 +59,8 @@ export default function ChooseShop() {
   }
 
   return (
-    <AuthPage title={t('chooseShop')}>
+    // If a shop is already open, the arrow at the top of the card goes back to it
+    <AuthPage title={t('chooseShop')} backTo={shop ? '/' : undefined}>
       <p className="muted">{formatPhone(phone)}</p>
 
       {shops.length === 0 && <Empty text={t('noShops')} />}
@@ -95,13 +96,6 @@ export default function ChooseShop() {
       <button type="button" className="btn btn-ghost" onClick={() => setSheetOpen(true)}>
         + {t('addShop')}
       </button>
-
-      {/* If a shop is already open, allow going back to it */}
-      {shop && (
-        <p className="center">
-          <Link to="/">{t('back')}</Link>
-        </p>
-      )}
 
       <p className="center">
         <button type="button" className="link-button" onClick={logout}>

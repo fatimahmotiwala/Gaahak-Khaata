@@ -1,10 +1,13 @@
 // Helpers for showing money, dates and phone numbers.
 
 // ---- Money ----
-// Money is always whole rupees. 12500 -> "Rs 12,500"
+// The server sends rupees, and can include paisa (450.25).
+//   12500 -> "Rs 12,500"      450.5 -> "Rs 450.50"      450.25 -> "Rs 450.25"
+// Whole amounts show no decimals; anything with paisa always shows exactly 2, so columns line up.
 export function formatMoney(amount) {
   const n = Number(amount) || 0;
-  return `Rs ${n.toLocaleString('en-PK')}`;
+  const options = Number.isInteger(n) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+  return `Rs ${n.toLocaleString('en-PK', options)}`;
 }
 
 // ---- Dates ----

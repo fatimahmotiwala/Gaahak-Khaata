@@ -5,13 +5,16 @@
 // On a laptop it is one wide street: the whole shop on the left and the card beside it
 // (see "Login / Signup" in index.css).
 
+import { Link } from 'react-router-dom';
 import { useLanguage } from '../hooks/useLanguage';
 import LanguageOptions from './LanguageOptions';
 import HeroBackdrop from './HeroBackdrop';
 import ShopIllustration from './ShopIllustration';
 import ShopFront from './ShopFront';
 
-export default function AuthPage({ title, children }) {
+// title:  the heading of the card
+// backTo: (optional) a page to go back to. When given, a round arrow button is shown before the title.
+export default function AuthPage({ title, backTo, children }) {
   const { lang, t } = useLanguage();
 
   return (
@@ -29,7 +32,19 @@ export default function AuthPage({ title, children }) {
         <h1 className="sr-only">{t('appName')}</h1>
         <div className="auth-body">
           <div className="card">
-            <h2 className="auth-title">{title}</h2>
+            {backTo ? (
+              <div className="auth-head">
+                {/* The arrow points the other way in Urdu (see .back-icon in index.css) */}
+                <Link to={backTo} className="back-btn" aria-label={t('back')}>
+                  <svg className="back-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M15 5l-7 7 7 7" />
+                  </svg>
+                </Link>
+                <h2>{title}</h2>
+              </div>
+            ) : (
+              <h2 className="auth-title">{title}</h2>
+            )}
             {children}
             <div className="auth-lang">
               <LanguageOptions />

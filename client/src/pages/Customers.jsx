@@ -25,8 +25,13 @@ export default function Customers() {
 
   const [reloadKey, setReloadKey] = useState(0); // change it to ask the server again
 
+  // Phones are saved without dashes or spaces (03001234567), so if what was typed looks like a
+  // phone number ("0300-123 45"), clean it the same way. Names are left alone.
+  const trimmed = search.trim();
+  const cleaned = /^[\d\s-]+$/.test(trimmed) ? trimmed.replace(/[\s-]/g, '') : trimmed;
+
   // The server is asked about the search text only after the typing pauses
-  const searchForServer = useDebouncedValue(search.trim(), 300);
+  const searchForServer = useDebouncedValue(cleaned, 300);
 
   // A name for "the question we are asking right now". When it changes, a new request starts.
   const requestKey = `${searchForServer}|${owingOnly}|${reloadKey}`;
