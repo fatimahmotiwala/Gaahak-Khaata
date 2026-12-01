@@ -134,6 +134,19 @@ export const dictionaries = {
     colStatus: 'Status',
     colBalance: 'Balance',
     totalOwed: 'Total owed',
+
+    // Dashboard
+    dashTotal: 'Total outstanding',
+    dashCount: '{owing} of {total} customers owe money',
+    dashNobody: 'Nobody owes anything right now.',
+    dashTop: 'Who owes the most',
+    dashFreq: 'Who takes credit most often',
+    dashFrom: 'From',
+    dashTo: 'To',
+    dashClearDates: 'Clear dates',
+    dashNoCredit: 'No credit was given in this period.',
+    dashTime: '{n} time',
+    dashTimes: '{n} times',
   },
 
   ur: {
@@ -252,6 +265,19 @@ export const dictionaries = {
     colStatus: 'حالت',
     colBalance: 'رقم',
     totalOwed: 'کل بقایا',
+
+    // Dashboard
+    dashTotal: 'کل بقایا',
+    dashCount: '{total} میں سے {owing} گاہکوں کے ذمے رقم ہے',
+    dashNobody: 'ابھی کسی کے ذمے کچھ نہیں۔',
+    dashTop: 'سب سے زیادہ بقایا کس کا ہے',
+    dashFreq: 'کون سب سے زیادہ ادھار لیتا ہے',
+    dashFrom: 'سے',
+    dashTo: 'تک',
+    dashClearDates: 'تاریخیں ہٹائیں',
+    dashNoCredit: 'اس مدت میں کوئی ادھار نہیں دیا گیا۔',
+    dashTime: '{n} بار',
+    dashTimes: '{n} بار',
   },
 
   ru: {
@@ -370,5 +396,18 @@ export const dictionaries = {
     colStatus: 'Halat',
     colBalance: 'Raqam',
     totalOwed: 'Kul baqaya',
+
+    // Dashboard
+    dashTotal: 'Kul baqaya',
+    dashCount: '{total} mein se {owing} gaahakon ke zimme raqam hai',
+    dashNobody: 'Abhi kisi ke zimme kuch nahi.',
+    dashTop: 'Sab se zyada baqaya kis ka hai',
+    dashFreq: 'Kaun sab se zyada udhaar leta hai',
+    dashFrom: 'Se',
+    dashTo: 'Tak',
+    dashClearDates: 'Tareekhein hatayein',
+    dashNoCredit: 'Is muddat mein koi udhaar nahi diya gaya.',
+    dashTime: '{n} baar',
+    dashTimes: '{n} baar',
   },
 };
