@@ -12,6 +12,10 @@ app.use(express.json());
 app.get('/api/health', (req, res) => res.send('ok'));
 
 // ---- routes go here (auth, customers, entries, dashboard, statement) ----
+app.use('/api/auth', require('./routes/auth'));
+app.use('/api/shops', require('./routes/shops'));
+app.use('/api/customers', require('./routes/customers'));
+app.use('/api/entries', require('./routes/entries'));
 
 app.use(errorHandler); // always last
 

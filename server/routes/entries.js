@@ -1,0 +1,48 @@
+const express = require('express');
+const mongoose = require('mongoose');
+const Entry = require('../models/Entry');
+const { requireAuth, requireShop } = require('../middleware/auth');
+const { toRupees } = require('../utils/money');
+
+const router = express.Router();
+
+// Logged in AND a shop chosen, for every route in this file
+router.use(requireAuth, requireShop);
+
+// Same shape the client expects (id, not _id)
+const entryDto = (e) => ({
+  id: e._id, type: e.type, amount: toRupees(e.amount), date: e.date, note: e.note,
+  voided: e.voided, voidReason: e.voidReason
+});
+
+// Void an entry. There is deliberately no edit and no delete (rule 4):
+// to fix a mistake, void the wrong entry and add a correct one.
+router.post('/:id/void', async (req, res, next) => {
+  try {
+    const reason = typeof req.body.reason === 'string' ? req.body.reason.trim() : '';
+    if (!reason) return res.status(400).json({ message: 'A reason is required' });
+
+    const id = req.params.id;
+    if (!mongoose.isValidObjectId(id)) return res.status(404).json({ message: 'Entry not found' });
+
+    // One atomic step: only matches an entry of THIS shop that is not voided yet,
+    // so two quick taps cannot both succeed.
+    const entry = await Entry.findOneAndUpdate(
+      { _id: id, shop: req.shopId, voided: false },
+      { voided: true, voidReason: reason, voidedAt: new Date() },
+      { new: true }
+    ).lean();
+
+    if (!entry) {
+      // Either it is not this shop's entry, or it was already voided
+      const exists = await Entry.exists({ _id: id, shop: req.shopId });
+      return exists
+        ? res.status(400).json({ message: 'This entry is already voided' })
+        : res.status(404).json({ message: 'Entry not found' });
+    }
+
+    res.json({ entry: entryDto(entry) });
+  } catch (err) { next(err); }
+});
+
+module.exports = router;
