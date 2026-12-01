@@ -5,8 +5,11 @@
 
 import { isValidPhone } from './format';
 
-// If you switch to a PIN, change this number (and the errPasswordShort text in i18n.js)
+// Limits. The same numbers are used for maxLength on the input boxes.
+// If you change them, change the numbers in the error texts in i18n.js too.
 export const MIN_PASSWORD_LENGTH = 8;
+export const MAX_PASSWORD_LENGTH = 64;
+export const MAX_SHOP_NAME_LENGTH = 50;
 
 export function validateLogin({ phone, password }) {
   if (!isValidPhone(phone)) return 'errPhone';
@@ -15,8 +18,19 @@ export function validateLogin({ phone, password }) {
 }
 
 export function validateSignup({ shopName, phone, password }) {
-  if (!shopName.trim()) return 'errShopName';
+  const nameProblem = validateShopName(shopName);
+  if (nameProblem) return nameProblem;
   if (!isValidPhone(phone)) return 'errPhone';
   if (password.length < MIN_PASSWORD_LENGTH) return 'errPasswordShort';
+  // Basic strength rule: at least one letter and one number
+  if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) return 'errPasswordRules';
+  return null;
+}
+
+// Used by Signup and by "Add shop"
+export function validateShopName(shopName) {
+  const name = shopName.trim();
+  if (!name) return 'errShopName';
+  if (name.length > MAX_SHOP_NAME_LENGTH) return 'errShopLong';
   return null;
 }

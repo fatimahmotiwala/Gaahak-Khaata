@@ -42,8 +42,14 @@ export function normalizePhone(input) {
   return digits;
 }
 
+// Rules: exactly 11 digits starting with 03. One dash is allowed (0300-1234567 is 12 characters).
+// Spaces, letters and "+92" are not accepted.
+export const PHONE_MAX_LENGTH = 12;
+
 export function isValidPhone(input) {
-  return /^03\d{9}$/.test(normalizePhone(input));
+  const text = String(input || '').trim();
+  if (!/^[\d-]+$/.test(text) || (text.match(/-/g) || []).length > 1) return false;
+  return /^03\d{9}$/.test(text.replace('-', ''));
 }
 
 // "03001234567" -> "0300-1234567" (easier to read)

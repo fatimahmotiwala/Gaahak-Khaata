@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useLanguage } from '../hooks/useLanguage';
 import { formatPhone } from '../utils/format';
+import { MAX_SHOP_NAME_LENGTH, validateShopName } from '../utils/validation';
 import AuthPage from '../components/AuthPage';
 import BottomSheet from '../components/BottomSheet';
 import Field from '../components/Field';
@@ -42,8 +43,9 @@ export default function ChooseShop() {
   // Save a new shop, then open it straight away
   async function handleAdd(e) {
     e.preventDefault();
-    if (!newName.trim()) {
-      setAddError(t('errShopName'));
+    const problem = validateShopName(newName);
+    if (problem) {
+      setAddError(t(problem));
       return;
     }
     setAddError('');
@@ -107,6 +109,7 @@ export default function ChooseShop() {
         <form onSubmit={handleAdd} noValidate>
           <Field
             label={t('shopName')}
+            maxLength={MAX_SHOP_NAME_LENGTH}
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
           />

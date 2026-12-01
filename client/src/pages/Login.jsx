@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useLanguage } from '../hooks/useLanguage';
+import { PHONE_MAX_LENGTH } from '../utils/format';
 import { validateLogin } from '../utils/validation';
 import AuthPage from '../components/AuthPage';
 import Field from '../components/Field';
@@ -63,6 +64,7 @@ export default function Login() {
           autoComplete="tel"
           dir="ltr" // numbers are always written left to right
           placeholder="0300-1234567"
+          maxLength={PHONE_MAX_LENGTH}
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
         />

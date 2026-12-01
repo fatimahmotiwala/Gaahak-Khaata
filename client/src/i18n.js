@@ -46,10 +46,13 @@ export const dictionaries = {
     back: 'Back',
 
     // Form errors. If MIN_PASSWORD_LENGTH changes (utils/validation.js), change the 8 here too.
-    errPhone: 'Enter a valid phone number, like 0300-1234567.',
+    errPhone: 'Phone number must be 11 digits, like 0300-1234567.',
     errPasswordEmpty: 'Enter your password.',
     errPasswordShort: 'Password must be at least 8 characters.',
     errShopName: 'Enter your shop name.',
+    errShopLong: 'Shop name can be at most 50 characters.',
+    errPasswordRules: 'Password needs at least one letter and one number.',
+    passwordHint: '8 or more characters, with a letter and a number.',
 
     save: 'Save',
     cancel: 'Cancel',
@@ -103,10 +106,13 @@ export const dictionaries = {
     current: 'کھلی ہوئی ہے',
     back: 'واپس',
 
-    errPhone: 'درست فون نمبر لکھیں، جیسے 0300-1234567۔',
+    errPhone: 'فون نمبر 11 ہندسوں کا ہونا چاہیے، جیسے 0300-1234567۔',
     errPasswordEmpty: 'اپنا پاس ورڈ لکھیں۔',
     errPasswordShort: 'پاس ورڈ کم از کم 8 حروف کا ہونا چاہیے۔',
     errShopName: 'دکان کا نام لکھیں۔',
+    errShopLong: 'دکان کا نام زیادہ سے زیادہ 50 حروف کا ہو سکتا ہے۔',
+    errPasswordRules: 'پاس ورڈ میں کم از کم ایک حرف اور ایک نمبر ہونا چاہیے۔',
+    passwordHint: '8 یا زیادہ حروف، جن میں ایک حرف اور ایک نمبر ہو۔',
 
     save: 'محفوظ کریں',
     cancel: 'منسوخ کریں',
@@ -160,10 +166,13 @@ export const dictionaries = {
     current: 'Khuli hui hai',
     back: 'Wapas',
 
-    errPhone: 'Sahi phone number likhein, jaise 0300-1234567.',
+    errPhone: 'Phone number 11 digits ka hona chahiye, jaise 0300-1234567.',
     errPasswordEmpty: 'Apna password likhein.',
     errPasswordShort: 'Password kam az kam 8 huroof ka hona chahiye.',
     errShopName: 'Dukaan ka naam likhein.',
+    errShopLong: 'Dukaan ka naam zyada se zyada 50 huroof ka ho sakta hai.',
+    errPasswordRules: 'Password mein kam az kam ek harf aur ek number hona chahiye.',
+    passwordHint: '8 ya zyada huroof, jin mein ek harf aur ek number ho.',
 
     save: 'Mehfooz karein',
     cancel: 'Cancel',

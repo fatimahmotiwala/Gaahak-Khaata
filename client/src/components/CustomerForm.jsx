@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { api } from '../api';
 import { useLanguage } from '../hooks/useLanguage';
-import { isValidPhone, normalizePhone } from '../utils/format';
+import { isValidPhone, normalizePhone, PHONE_MAX_LENGTH } from '../utils/format';
 import Field from './Field';
 
 export default function CustomerForm({ customer = null, onSaved }) {
@@ -59,6 +59,7 @@ export default function CustomerForm({ customer = null, onSaved }) {
         inputMode="tel"
         dir="ltr"
         placeholder="0300-1234567"
+        maxLength={PHONE_MAX_LENGTH}
         value={phone}
         onChange={(e) => setPhone(e.target.value)}
       />
