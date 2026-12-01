@@ -508,12 +508,11 @@ html[lang='ur'] .sign-text { font-family: var(--font-nastaliq); } /* only the si
 }
 .customer-row:hover { background: #fbf2dc; }
 
-/* "Owes", "All clear"... as a little rubber stamp */
+/* "Owes", "All clear"... as a small plain label: the colour of the status with a soft tint behind it */
 .customer-word {
-  margin-top: 4px; padding: 0 7px;
-  border: 2px solid currentColor; border-radius: 4px;
-  font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
-  transform: rotate(-3deg);
+  margin-top: 4px; padding: 2px 12px;
+  border-radius: 999px; background: color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 0.8rem; font-weight: 700; white-space: nowrap;
 }
 
 /* ----- Entries: the same ruled page ----- */
@@ -536,10 +535,9 @@ html[lang='ur'] .sign-text { font-family: var(--font-nastaliq); } /* only the si
     repeating-linear-gradient(transparent 0 30px, var(--rule) 30px 31px);
 }
 .balance-word {
-  margin-top: 8px; padding: 2px 16px;
-  border: 3px solid currentColor; border-radius: 6px;
-  font-size: 1rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
-  transform: rotate(-4deg);
+  margin-top: 8px; padding: 3px 16px;
+  border-radius: 999px; background: color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 0.95rem; font-weight: 700;
 }
 
 /* ----- Laptop: the side menu looks like the shop (awning over a sign) ----- */
@@ -563,8 +561,8 @@ html[lang='ur'] .sign-text { font-family: var(--font-nastaliq); } /* only the si
   .customer-list { display: block; max-width: 760px; margin-top: 14px; }
   .customer-row { min-height: 72px; }
 }
-html[lang='ur'] .customer-word { font-size: 0.85rem; letter-spacing: 0; } /* Urdu letters need a bigger size to read on the stamp */
-html[lang='ur'] .balance-word { letter-spacing: 0; font-size: 1.15rem; }
+html[lang='ur'] .customer-word { font-size: 0.9rem; } /* Urdu letters need a bigger size to read */
+html[lang='ur'] .balance-word { font-size: 1.1rem; }
 
 /* ----- Customers ledger: column titles, a foot with the total, numbers that line up ----- */
 .ledger-head { display: none; }
@@ -597,7 +595,7 @@ html[lang='ur'] .balance-word { letter-spacing: 0; font-size: 1.15rem; }
 
   .customer-row { padding-inline-end: 20px; }
   .customer-balance { display: contents; }
-  .customer-word { grid-column: 2; grid-row: 1; justify-self: center; min-width: 96px; text-align: center; margin: 0; }
+  .customer-word { grid-column: 2; grid-row: 1; justify-self: center; min-width: 90px; text-align: center; margin: 0; }
   .customer-amount { grid-column: 3; grid-row: 1; justify-self: end; font-size: 1.15rem; }
 
   .customer-list .ledger-total { padding: 16px 20px 16px 54px; }
