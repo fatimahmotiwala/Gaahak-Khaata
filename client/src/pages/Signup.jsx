@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useLanguage } from '../hooks/useLanguage';
-import { PHONE_MAX_LENGTH } from '../utils/format';
+import { PHONE_MAX_LENGTH, typePhone } from '../utils/format';
 import { MAX_PASSWORD_LENGTH, MAX_SHOP_NAME_LENGTH, validateSignup } from '../utils/validation';
 import AuthPage from '../components/AuthPage';
 import Field from '../components/Field';
@@ -66,7 +66,7 @@ export default function Signup() {
           placeholder="0300-1234567"
           maxLength={PHONE_MAX_LENGTH}
           value={phone}
-          onChange={(e) => setPhone(e.target.value)}
+          onChange={(e) => setPhone(typePhone(e.target.value))}
         />
         <PasswordField
           label={t('password')}
