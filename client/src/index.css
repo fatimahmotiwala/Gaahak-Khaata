@@ -607,3 +607,45 @@ html[lang='ur'] .balance-word { letter-spacing: 0; font-size: 1.15rem; }
   .customer-list .ledger-total span:last-child { grid-column: 3; justify-self: end; }
 }
 .customer-phone { align-self: flex-start; } /* sits under the name on the same side, also in Urdu */
+
+/* ----- Dashboard ----- */
+.dash-hero { margin-bottom: 8px; }
+.balance-label { font-weight: 700; color: var(--muted); }
+.dash-line { margin-top: 6px; color: var(--muted); font-weight: 600; text-align: center; }
+.dash-cols { display: block; }
+
+.rank-list { counter-reset: rank; }
+.rank-list li { counter-increment: rank; position: relative; border-bottom: 1px solid var(--rule); }
+.rank-list li:last-child { border-bottom: 0; }
+.rank-list li::before {
+  content: counter(rank); position: absolute; z-index: 1; inset-inline-start: 0; top: 50%; width: 39px;
+  transform: translateY(-50%); text-align: center; color: var(--muted); font-size: 0.8rem; font-weight: 600;
+}
+.rank-row {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 60px; padding: 10px 16px 10px 54px; overflow: hidden; color: inherit; text-decoration: none;
+}
+[dir='rtl'] .rank-row { padding: 10px 54px 10px 16px; }
+.rank-row:hover { background: #fbf2dc; }
+/* The bar behind a debtor's row: longer = owes more */
+.rank-bar {
+  position: absolute; inset-block: 0; inset-inline-start: 41px; max-width: calc(100% - 41px);
+  background: rgba(181, 57, 27, 0.1); pointer-events: none;
+}
+.rank-name, .rank-amount, .rank-right { position: relative; }
+.rank-name { min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
+.rank-amount { flex-shrink: 0; font-weight: 800; font-variant-numeric: tabular-nums; }
+.rank-right { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; }
+.rank-count { font-weight: 800; }
+.rank-total { font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+
+.date-range { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.date-clear { margin: -6px 0 10px; font-size: 0.9rem; }
+
+@media (min-width: 900px) {
+  .dash-hero { max-width: 560px; margin-bottom: 20px; }
+  .dash-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+  .dash-cols .section-title { margin-top: 0; }
+}
+.date-range > * { min-width: 0; }
+.date-range input { width: 100%; min-width: 0; }
