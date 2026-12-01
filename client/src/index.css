@@ -33,6 +33,7 @@ h1 { font-size: 1.4rem; margin: 0 0 8px; color: var(--plum); }
 h2 { font-size: 1.1rem; margin: 0; color: var(--plum); }
 p { margin: 0 0 8px; }
 .muted { color: var(--muted); }
+.hint { margin: -6px 0 14px; font-size: 0.875rem; color: var(--muted); }
 
 /* ----- Layout ----- */
 .app-shell { min-height: 100dvh; display: flex; flex-direction: column; }
@@ -122,6 +123,7 @@ p { margin: 0 0 8px; }
   background: #fff; color: var(--ink);
   font: inherit;
 }
+.field input:disabled { background: #efe8da; color: var(--muted); }
 .field input:focus, .field textarea:focus, .field select:focus {
   outline: none; border-color: var(--plum);
 }
@@ -179,6 +181,17 @@ p { margin: 0 0 8px; }
 .auth-body { width: 100%; max-width: var(--maxw); }
 .auth-body .card { margin-bottom: 0; box-shadow: 0 10px 30px rgba(20, 6, 14, 0.4); }
 .auth-title { margin-bottom: 14px; }
+
+/* Card heading with a round back arrow before it (Choose-shop when a shop is already open) */
+.auth-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.back-btn {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 44px; height: 44px; border: 2px solid var(--plum); border-radius: 50%;
+  color: var(--plum); background: transparent;
+}
+.back-btn:active { background: var(--cream); }
+.back-icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+[dir='rtl'] .back-icon { transform: scaleX(-1); } /* in Urdu "back" points right */
 .auth-lang { margin-top: 18px; padding-top: 4px; border-top: 1px solid var(--line); }
 
 /* The whole shop front is only for laptops (hidden on a phone) */
@@ -284,6 +297,37 @@ html[lang='ur'] .sign-text { font-family: var(--font-nastaliq); } /* only the si
 .shop-option:disabled { opacity: 0.6; cursor: not-allowed; }
 .shop-option-name { overflow: hidden; text-overflow: ellipsis; }
 
+/* ----- Customers screen ----- */
+.toolbar { display: flex; gap: 8px; margin-bottom: 4px; }
+.search-input {
+  flex: 1; min-width: 0; min-height: var(--tap);
+  padding: 10px 14px;
+  border: 2px solid var(--line); border-radius: var(--radius);
+  background: #fff; color: var(--ink); font: inherit;
+}
+.search-input:focus { outline: none; border-color: var(--plum); }
+.toolbar-add { width: auto; flex-shrink: 0; padding-left: 18px; padding-right: 18px; }
+
+/* "Only show customers who owe money": a big tick box that is easy to hit */
+.check-row { display: flex; align-items: center; gap: 12px; min-height: var(--tap); margin-bottom: 8px; cursor: pointer; }
+.check-row input { width: 24px; height: 24px; flex-shrink: 0; accent-color: var(--plum); }
+
+.customer-list { list-style: none; margin: 0; padding: 0; transition: opacity 0.15s; }
+.customer-list.is-loading { opacity: 0.55; } /* the old rows fade a little while new ones load */
+.customer-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 68px; margin-bottom: 8px; padding: 10px 14px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  color: inherit; text-decoration: none; font-weight: 400;
+}
+.customer-row:active { border-color: var(--plum); }
+.customer-info { display: flex; flex-direction: column; min-width: 0; }
+.customer-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.customer-phone { color: var(--muted); font-size: 0.9rem; text-align: start; }
+.customer-balance { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; }
+.customer-amount { font-weight: 800; }
+.customer-word { font-size: 0.8rem; font-weight: 600; }
+
 /* ----- Loading / empty / error messages ----- */
 .state { text-align: center; color: var(--muted); padding: 32px 16px; }
 .state .error { margin-bottom: 12px; }
@@ -307,3 +351,39 @@ html[lang='ur'] .sign-text { font-family: var(--font-nastaliq); } /* only the si
 }
 .sheet-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 @keyframes slide-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+/* ----- Customer page ----- */
+.page-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.page-title { margin: 0; font-size: 1.35rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.customer-details { margin-bottom: 8px; }
+.customer-details p { margin: 0 0 2px; }
+.archived-tag { color: var(--owe); font-weight: 600; }
+
+.balance-card {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 18px 16px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.balance-amount { font-size: 2rem; font-weight: 800; line-height: 1.2; }
+.balance-word { font-weight: 600; }
+
+.action-row .btn-big { padding: 10px 8px; font-size: 1rem; }
+.action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 8px; }
+.section-title { font-size: 1.1rem; margin: 16px 0 8px; }
+
+.entry-list { list-style: none; margin: 0; padding: 0; }
+.entry { margin-bottom: 8px; padding: 10px 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.entry-top, .entry-mid { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.entry-date { color: var(--muted); font-size: 0.9rem; }
+.entry-amount { font-weight: 800; }
+.entry-note { min-width: 0; overflow-wrap: anywhere; }
+.entry-balance { flex-shrink: 0; font-size: 0.9rem; }
+.entry-void { min-height: 32px; margin-top: 2px; padding: 0; font-size: 0.85rem; }
+/* A voided entry stays visible but faded and struck through, with the reason in red */
+.entry-voided { opacity: 0.6; }
+.entry-voided .entry-amount, .entry-voided .entry-note { text-decoration: line-through; }
+.void-reason { margin: 4px 0 0; color: var(--owe); font-weight: 600; font-size: 0.9rem; }
+
+.quick-reasons .chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quick-reasons { display: flex; flex-wrap: wrap; gap: 8px; margin: -6px 0 14px; }
+.page-links { display: flex; justify-content: center; gap: 24px; margin-top: 24px; }

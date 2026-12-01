@@ -5,7 +5,8 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useLanguage } from '../hooks/useLanguage';
-import { validateSignup } from '../utils/validation';
+import { PHONE_MAX_LENGTH } from '../utils/format';
+import { MAX_PASSWORD_LENGTH, MAX_SHOP_NAME_LENGTH, validateSignup } from '../utils/validation';
 import AuthPage from '../components/AuthPage';
 import Field from '../components/Field';
 import PasswordField from '../components/PasswordField';
@@ -52,6 +53,7 @@ export default function Signup() {
         <Field
           label={t('shopName')}
           autoComplete="organization"
+          maxLength={MAX_SHOP_NAME_LENGTH}
           value={shopName}
           onChange={(e) => setShopName(e.target.value)}
         />
@@ -62,15 +64,19 @@ export default function Signup() {
           autoComplete="tel"
           dir="ltr" // numbers are always written left to right
           placeholder="0300-1234567"
+          maxLength={PHONE_MAX_LENGTH}
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
         />
         <PasswordField
           label={t('password')}
           autoComplete="new-password"
+          maxLength={MAX_PASSWORD_LENGTH}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
+
+        <p className="hint">{t('passwordHint')}</p>
 
         {error && (
           <p className="error" role="alert">

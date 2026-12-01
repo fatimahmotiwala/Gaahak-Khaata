@@ -3,10 +3,11 @@
 // or add another shop. Also reached by tapping the shop name in the top bar.
 
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useLanguage } from '../hooks/useLanguage';
 import { formatPhone } from '../utils/format';
+import { MAX_SHOP_NAME_LENGTH, validateShopName } from '../utils/validation';
 import AuthPage from '../components/AuthPage';
 import BottomSheet from '../components/BottomSheet';
 import Field from '../components/Field';
@@ -42,8 +43,9 @@ export default function ChooseShop() {
   // Save a new shop, then open it straight away
   async function handleAdd(e) {
     e.preventDefault();
-    if (!newName.trim()) {
-      setAddError(t('errShopName'));
+    const problem = validateShopName(newName);
+    if (problem) {
+      setAddError(t(problem));
       return;
     }
     setAddError('');
@@ -59,7 +61,8 @@ export default function ChooseShop() {
   }
 
   return (
-    <AuthPage title={t('chooseShop')}>
+    // If a shop is already open, the arrow at the top of the card goes back to it
+    <AuthPage title={t('chooseShop')} backTo={shop ? '/' : undefined}>
       <p className="muted">{formatPhone(phone)}</p>
 
       {shops.length === 0 && <Empty text={t('noShops')} />}
@@ -96,13 +99,6 @@ export default function ChooseShop() {
         + {t('addShop')}
       </button>
 
-      {/* If a shop is already open, allow going back to it */}
-      {shop && (
-        <p className="center">
-          <Link to="/">{t('back')}</Link>
-        </p>
-      )}
-
       <p className="center">
         <button type="button" className="link-button" onClick={logout}>
           {t('logout')}
@@ -113,6 +109,7 @@ export default function ChooseShop() {
         <form onSubmit={handleAdd} noValidate>
           <Field
             label={t('shopName')}
+            maxLength={MAX_SHOP_NAME_LENGTH}
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
           />
