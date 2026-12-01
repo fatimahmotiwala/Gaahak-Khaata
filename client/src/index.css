@@ -655,3 +655,8 @@ html[lang='ur'] .balance-word { font-size: 1.1rem; }
 /* Text links inside the login / signup card: same look, bigger area for a finger */
 .auth-body p.center a { position: relative; }
 .auth-body p.center a::after { content: ''; position: absolute; inset: -12px -10px; }
+
+/* Date filter above the history list */
+.history-filter { margin-bottom: 12px; }
+.history-count { margin: -4px 0 0; font-size: 0.9rem; }
+.history-count .link-button { display: inline; min-height: 0; padding: 0 4px; }

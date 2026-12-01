@@ -5,7 +5,8 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api';
 import { useLanguage } from '../hooks/useLanguage';
-import { formatDate, formatMoney, formatPhone } from '../utils/format';
+import { formatDate, formatMoney, formatPhone, todayISO } from '../utils/format';
+import { fill } from '../utils/text';
 import BottomSheet from '../components/BottomSheet';
 import CustomerForm from '../components/CustomerForm';
 import EntryForm from '../components/EntryForm';
@@ -25,6 +26,11 @@ export default function CustomerPage() {
   const [sheet, setSheet] = useState(null);
   const [voidTarget, setVoidTarget] = useState(null);
   const [archiveError, setArchiveError] = useState('');
+
+  // Optional date filter for the history list ("YYYY-MM-DD" or ''). It only changes what is LISTED;
+  // the balance card always uses every entry.
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
 
   // Load the customer, their totals and their history
   useEffect(() => {
@@ -99,6 +105,13 @@ export default function CustomerPage() {
   // The server sends oldest first (to work out the running balance); the shopkeeper wants newest first
   const history = [...entries].reverse();
 
+  // Dates are "YYYY-MM-DD" text, so plain text comparison orders them correctly
+  const shownHistory = history.filter((e) => {
+    const day = String(e.date).slice(0, 10);
+    return (!from || day >= from) && (!to || day <= to);
+  });
+  const filtering = Boolean(from || to);
+
   return (
     <div className="page">
       <BackBar title={customer.name} />
@@ -143,11 +156,31 @@ export default function CustomerPage() {
 
       <div className="customer-history">
       <h2 className="section-title">{t('history')}</h2>
+
+      {history.length > 1 && (
+        <div className="history-filter">
+          <div className="date-range">
+            <Field label={t('dashFrom')} type="date" dir="ltr" max={to || todayISO()} value={from} onChange={(e) => setFrom(e.target.value)} />
+            <Field label={t('dashTo')} type="date" dir="ltr" min={from || undefined} max={todayISO()} value={to} onChange={(e) => setTo(e.target.value)} />
+          </div>
+          {filtering && (
+            <p className="muted history-count">
+              {fill(t('showingCount'), { shown: shownHistory.length, total: history.length })}{' '}
+              <button type="button" className="link-button" onClick={() => { setFrom(''); setTo(''); }}>
+                {t('dashClearDates')}
+              </button>
+            </p>
+          )}
+        </div>
+      )}
+
       {history.length === 0 ? (
         <Empty text={t('noEntries')} />
+      ) : shownHistory.length === 0 ? (
+        <Empty text={t('noEntriesInRange')} />
       ) : (
         <ul className="entry-list">
-          {history.map((entry) => (
+          {shownHistory.map((entry) => (
             <li key={entry.id}>
               <EntryRow entry={entry} onVoid={() => setVoidTarget(entry)} />
             </li>
