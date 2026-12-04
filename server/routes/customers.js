@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const express = require('express');
 const mongoose = require('mongoose');
 const Customer = require('../models/Customer');
@@ -45,9 +46,11 @@ function isRealDay(s) {
 
 // The rule-1 helper. A customer is found only if it belongs to THIS shop.
 // A nonsense id or another shop's customer both give null -> 'not found'.
-async function findOwnedCustomer(req, id) {
+// The share token is hidden by default. Only the one route that shows it passes { withToken: true }.
+async function findOwnedCustomer(req, id, { withToken = false } = {}) {
   if (!mongoose.isValidObjectId(id)) return null;
-  return Customer.findOne({ _id: id, shop: req.shopId });
+  const query = Customer.findOne({ _id: id, shop: req.shopId });
+  return withToken ? query.select('+shareToken') : query;
 }
 
 // List (optional ?search= ?owing=true ?archived=true)
@@ -87,7 +90,7 @@ router.post('/', async (req, res, next) => {
 // Get one, with totals and full history (running balance + FIFO status per credit)
 router.get('/:id', async (req, res, next) => {
   try {
-    const customer = await findOwnedCustomer(req, req.params.id);
+    const customer = await findOwnedCustomer(req, req.params.id, { withToken: true });
     if (!customer) return res.status(404).json({ message: 'Customer not found' });
 
     const entries = await Entry.find({ shop: req.shopId, customer: customer._id })
@@ -101,7 +104,7 @@ router.get('/:id', async (req, res, next) => {
     });
 
     res.json({
-      customer: customerBase(customer),
+      customer: { ...customerBase(customer), shareToken: customer.shareToken || null },   // the ONLY place it is sent
       totals: {
         totalCredit: toRupees(totalCredit), totalPaid: toRupees(totalPaid), balance: toRupees(balance)
       },
@@ -176,6 +179,33 @@ router.post('/:id/entries', async (req, res, next) => {
       shop: req.shopId, customer: customer._id, type, amount, date, note
     });
     res.status(201).json({ entry: entryDto(entry.toObject()) });
+  } catch (err) { next(err); }
+});
+
+// ---- Share link (Chapter 12). The public page itself is in routes/statements.js ----
+
+// Create the link, or replace it (the old link stops working at once). Archived customers can have one too.
+router.post('/:id/share', async (req, res, next) => {
+  try {
+    const customer = await findOwnedCustomer(req, req.params.id);
+    if (!customer) return res.status(404).json({ message: 'Customer not found' });
+
+    // 24 random bytes from Node's secure generator = 48 hex characters (192 bits). Never Math.random, never the id.
+    const shareToken = crypto.randomBytes(24).toString('hex');
+    await Customer.updateOne({ _id: customer._id, shop: req.shopId }, { $set: { shareToken } });
+    res.json({ shareToken });
+  } catch (err) { next(err); }
+});
+
+// Turn the link off. Safe to call when there is no link.
+router.delete('/:id/share', async (req, res, next) => {
+  try {
+    const customer = await findOwnedCustomer(req, req.params.id);
+    if (!customer) return res.status(404).json({ message: 'Customer not found' });
+
+    // $unset (not null): the unique index ignores customers that have no token at all
+    await Customer.updateOne({ _id: customer._id, shop: req.shopId }, { $unset: { shareToken: 1 } });
+    res.json({ shareToken: null });
   } catch (err) { next(err); }
 });
 

@@ -6,7 +6,7 @@ const customerSchema = new mongoose.Schema({
   phone:    { type: String, trim: true, default: '' },
   notes:    { type: String, trim: true, default: '' },
   archived: { type: Boolean, default: false },
-  shareToken: { type: String, select: false }   // Chapter 12; hidden from queries by default
+  shareToken: { type: String, select: false, unique: true, sparse: true }
 }, { timestamps: true });
 
 module.exports = mongoose.model('Customer', customerSchema);

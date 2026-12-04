@@ -19,6 +19,7 @@ app.use('/api/shops', require('./routes/shops'));
 app.use('/api/customers', require('./routes/customers'));
 app.use('/api/entries', require('./routes/entries'));
 app.use('/api/dashboard', require('./routes/dashboard'));
+app.use('/api/statements', require('./routes/statements'));   // PUBLIC: no login, the token is the key
 
 app.use(errorHandler); // always last
 
