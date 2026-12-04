@@ -32,7 +32,7 @@ async function api(method, path, { token, body } = {}) {
 const digits = () => String(Math.floor(Math.random() * 1e9)).padStart(9, '0');
 const phoneA = '03' + digits();      // 11 digits
 const phoneB = '03' + digits();
-const password = 'goodpassword1';
+const password = '482913';        // a PIN: 6 to 10 digits, and not part of the phone number
  
 async function main() {
   // ---------------------------------------------------------------- AUTH
@@ -46,9 +46,18 @@ async function main() {
   const shopA1 = r.body.shops && r.body.shops[0] && r.body.shops[0].id;
  
   eq('same phone again -> 409', (await api('POST', '/api/auth/register', { body: { shopName: 'X', phone: phoneA, password } })).status, 409);
-  eq('short password -> 400', (await api('POST', '/api/auth/register', { body: { shopName: 'X', phone: '03' + digits(), password: 'short' } })).status, 400);
-  eq('bad phone -> 400', (await api('POST', '/api/auth/register', { body: { shopName: 'X', phone: '12345', password } })).status, 400);
-  eq('no shop name -> 400', (await api('POST', '/api/auth/register', { body: { shopName: '', phone: '03' + digits(), password } })).status, 400);
+  const reg = (b) => api('POST', '/api/auth/register', { body: { shopName: 'X', phone: '03' + digits(), password, ...b } });
+  eq('PIN too short (5 digits) -> 400', (await reg({ password: '48291' })).status, 400);
+  eq('PIN too long (11 digits) -> 400', (await reg({ password: '48291375601' })).status, 400);
+  eq('PIN with letters -> 400', (await reg({ password: 'goodpassword1' })).status, 400);
+  eq('PIN of 6 and of 10 digits are fine', [(await reg({ password: '482913' })).status, (await reg({ password: '4829137560' })).status], [201, 201]);
+  const pinPhone = '03' + digits();
+  eq('PIN that is the end of the phone number -> 400', (await reg({ phone: pinPhone, password: pinPhone.slice(-6) })).status, 400);
+  eq('bad phone -> 400', (await reg({ phone: '12345' })).status, 400);
+  eq('phone not starting with 03 -> 400', (await reg({ phone: '04' + digits() })).status, 400);
+  eq('no shop name -> 400', (await reg({ shopName: '' })).status, 400);
+  eq('shop name of 76 characters -> 400', (await reg({ shopName: 'a'.repeat(76) })).status, 400);
+  eq('shop name of 75 characters -> 201', (await reg({ shopName: 'a'.repeat(75) })).status, 201);
  
   r = await api('POST', '/api/auth/login', { body: { phone: phoneA, password: 'wrongpassword1' } });
   eq('wrong password -> 401, clear message', [r.status, r.body.message], [401, 'Wrong phone or password']);
@@ -82,6 +91,7 @@ async function main() {
   eq('add a second shop -> 201', [r.status, r.body.shop && r.body.shop.name], [201, 'Second Store']);
   const shopA2 = r.body.shop && r.body.shop.id;
   eq('add shop with empty name -> 400', (await api('POST', '/api/shops', { token: tokenA2, body: { name: '' } })).status, 400);
+  eq('add shop with a 76-character name -> 400', (await api('POST', '/api/shops', { token: tokenA2, body: { name: 'a'.repeat(76) } })).status, 400);
   eq('add shop with no token -> 401', (await api('POST', '/api/shops', { body: { name: 'X' } })).status, 401);
   r = await api('GET', '/api/auth/me', { token: tokenA2 });
   eq('me now lists both shops', (r.body.shops || []).map((s) => s.name), ['Al Madina Store', 'Second Store']);
@@ -91,6 +101,9 @@ async function main() {
   r = await api('POST', '/api/customers', { token: tokenA2, body: { name: 'Ali Raza', phone: '03001111111', notes: '' } });
   eq('add customer -> 201, totals zero', [r.status, r.body.customer && r.body.customer.balance], [201, 0]);
   const cust = r.body.customer && r.body.customer.id;
+  eq('customer name of 51 characters -> 400', (await api('POST', '/api/customers', { token: tokenA2, body: { name: 'n'.repeat(51) } })).status, 400);
+  eq('customer notes of 301 characters -> 400', (await api('POST', '/api/customers', { token: tokenA2, body: { name: 'N', notes: 'n'.repeat(301) } })).status, 400);
+  eq('customer phone not starting with 03 -> 400', (await api('POST', '/api/customers', { token: tokenA2, body: { name: 'N', phone: '04001111111' } })).status, 400);
   eq('add customer with an empty name -> 400', (await api('POST', '/api/customers', { token: tokenA2, body: { name: '  ' } })).status, 400);
   r = await api('GET', '/api/customers', { token: tokenA2 });
   eq('list shows him', (r.body.customers || []).map((c) => c.name), ['Ali Raza']);
@@ -126,6 +139,7 @@ async function main() {
     ['a credit with no reason', { type: 'credit', amount: 50, date: '2026-10-08' }],
     ['an impossible date (31 Feb)', { type: 'credit', amount: 50, date: '2026-02-31', note: 'x' }],
     ['a dd-mm-yyyy date', { type: 'credit', amount: 50, date: '08-10-2026', note: 'x' }],
+    ['a date in the future', { type: 'credit', amount: 50, date: '2999-01-01', note: 'x' }],
     ['a wrong type', { type: 'debit', amount: 50, date: '2026-10-08', note: 'x' }]
   ]) eq(`step 5: ${label} is rejected`, (await add(body)).status, 400);
   eq('step 5: balance still 600.65', await balance(), 600.65);
@@ -137,6 +151,7 @@ async function main() {
   eq('step 6: history is oldest first', (full.entries || []).map((e) => e.date), ['2026-10-01', '2026-10-05', '2026-10-06', '2026-10-07']);
   r = await api('POST', `/api/entries/${oops}/void`, { token: tokenA2, body: { reason: 'again' } });
   eq('step 7: voiding it again -> 400', [r.status, r.body.message], [400, 'This entry is already voided']);
+  eq('void reason of 101 characters -> 400', (await api('POST', `/api/entries/${oops}/void`, { token: tokenA2, body: { reason: 'r'.repeat(101) } })).status, 400);
   eq('void with no reason -> 400', (await api('POST', `/api/entries/${oops}/void`, { token: tokenA2, body: {} })).status, 400);
   eq('list shows the customer owing 600.65', (await api('GET', '/api/customers?owing=true', { token: tokenA2 })).body.customers.map((c) => c.balance), [600.65]);
  
@@ -155,6 +170,15 @@ async function main() {
   eq('there is no delete route for entries', (await api('DELETE', `/api/entries/${oops}`, { token: tokenA2 })).status, 404);
   eq('there is no delete route for customers', (await api('DELETE', `/api/customers/${cust}`, { token: tokenA2 })).status, 404);
  
+  // ---------------------------------------------------------------- customer phone cleaning
+  heading('Customer phone is saved clean');
+  r = await api('POST', '/api/customers', { token: tokenA2, body: { name: 'Dashed', phone: '0300-222 2222', notes: 'n'.repeat(300) } });
+  eq('customer phone is saved without dashes or spaces (notes of 300 are fine)', [r.status, r.body.customer && r.body.customer.phone], [201, '03002222222']);
+  const dashedId = r.body.customer && r.body.customer.id;
+  eq('PATCH: a bad phone -> 400', (await api('PATCH', `/api/customers/${dashedId}`, { token: tokenA2, body: { phone: '12345' } })).status, 400);
+  eq('PATCH: a dashed phone is cleaned', (await api('PATCH', `/api/customers/${dashedId}`, { token: tokenA2, body: { phone: '0311-3333333' } })).body.customer.phone, '03113333333');
+  eq('PATCH: notes of 301 -> 400', (await api('PATCH', `/api/customers/${dashedId}`, { token: tokenA2, body: { notes: 'n'.repeat(301) } })).status, 400);
+
   // ---------------------------------------------------------------- ISOLATION
   heading('Isolation: nobody sees anybody else\'s data');
   r = await api('GET', '/api/auth/me', { token: tokenA2 });

@@ -6,12 +6,10 @@ const rateLimit = require('express-rate-limit');
 const Owner = require('../models/Owner');
 const Shop = require('../models/Shop');
 const { requireAuth } = require('../middleware/auth');
+const { PHONE_RE, text, cleanPhone, checkShopName, checkPhone, checkPin } = require('../utils/validate');
 
 const router = express.Router();
 
-const PHONE_RE = /^\d{11}$/;
-const text = (v) => (typeof v === 'string' ? v.trim() : '');
-const cleanPhone = (p) => p.replace(/[\s-]/g, '');
 const signToken = (payload) => jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '7d' });
 
 const shopList = async (ownerId) =>
@@ -28,12 +26,12 @@ const loginLimiter = rateLimit({
 router.post('/register', async (req, res, next) => {
   try {
     const shopName = text(req.body.shopName);
-    const phone = cleanPhone(text(req.body.phone));
+    const phone = cleanPhone(req.body.phone);
+    // The login secret is a numeric PIN. The field keeps the name "password" so the client API does not change.
     const password = typeof req.body.password === 'string' ? req.body.password : '';
 
-    if (!shopName) return res.status(400).json({ message: 'Shop name is required' });
-    if (!PHONE_RE.test(phone)) return res.status(400).json({ message: 'Enter an 11-digit phone number' });
-    if (password.length < 8) return res.status(400).json({ message: 'Password must be at least 8 characters' });
+    const problem = checkShopName(shopName) || checkPhone(phone) || checkPin(password, phone);
+    if (problem) return res.status(400).json({ message: problem });
 
     const owner = await Owner.create({ phone, passwordHash: await bcrypt.hash(password, 10) });
     await Shop.create({ owner: owner._id, name: shopName });
@@ -51,7 +49,8 @@ router.post('/register', async (req, res, next) => {
 
 router.post('/login', loginLimiter, async (req, res, next) => {
   try {
-    const phone = cleanPhone(text(req.body.phone));
+    const phone = cleanPhone(req.body.phone);
+    // Login does NOT check the PIN's format: accounts made before the PIN rule keep working.
     const password = typeof req.body.password === 'string' ? req.body.password : '';
     const owner = PHONE_RE.test(phone) ? await Owner.findOne({ phone }) : null;
     const ok = owner && await bcrypt.compare(password, owner.passwordHash);

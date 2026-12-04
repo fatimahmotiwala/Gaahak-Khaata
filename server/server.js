@@ -9,6 +9,8 @@ const app = express();
 app.use(helmet());
 app.use(express.json());
 
+app.use((req, res, next) => { req.body = req.body ?? {}; next(); });
+
 app.get('/api/health', (req, res) => res.send('ok'));
 
 // ---- routes go here (auth, customers, entries, dashboard, statement) ----

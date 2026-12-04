@@ -3,6 +3,8 @@ const mongoose = require('mongoose');
 const Entry = require('../models/Entry');
 const { requireAuth, requireShop } = require('../middleware/auth');
 const { toRupees } = require('../utils/money');
+const { text, checkVoidReason } = require('../utils/validate');
+const { reasonsPipeline } = require('../utils/reasons');
 
 const router = express.Router();
 
@@ -15,12 +17,22 @@ const entryDto = (e) => ({
   voided: e.voided, voidReason: e.voidReason
 });
 
+// This shop's most used credit reasons, most used first (at most 10), for the quick-pick buttons.
+// Example reply: { "reasons": ["Sabzi", "Chai", "Ration"] }
+router.get('/reasons', async (req, res, next) => {
+  try {
+    const rows = await Entry.aggregate(reasonsPipeline(req.shopId));
+    res.json({ reasons: rows.map((r) => r.note) });
+  } catch (err) { next(err); }
+});
+
 // Void an entry. There is deliberately no edit and no delete (rule 4):
 // to fix a mistake, void the wrong entry and add a correct one.
 router.post('/:id/void', async (req, res, next) => {
   try {
-    const reason = typeof req.body.reason === 'string' ? req.body.reason.trim() : '';
-    if (!reason) return res.status(400).json({ message: 'A reason is required' });
+    const reason = text(req.body.reason);
+    const problem = checkVoidReason(reason);
+    if (problem) return res.status(400).json({ message: problem });
 
     const id = req.params.id;
     if (!mongoose.isValidObjectId(id)) return res.status(404).json({ message: 'Entry not found' });

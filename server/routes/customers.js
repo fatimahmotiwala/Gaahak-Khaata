@@ -5,13 +5,16 @@ const Entry = require('../models/Entry');
 const { requireAuth, requireShop } = require('../middleware/auth');
 const { totalsForShop, totalsFor, buildHistory, allocateCredits } = require('../utils/balance');
 const { toPaisa, toRupees } = require('../utils/money');
+const {
+  text, cleanPhone, checkCustomerName, checkOptionalPhone, checkCustomerNotes,
+  isFutureDay
+} = require('../utils/validate');
 
 const router = express.Router();
 
 // Protect the whole file once: logged in, AND a shop chosen
 router.use(requireAuth, requireShop);
 
-const text = (v) => (typeof v === 'string' ? v.trim() : '');
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // Shapes the client expects (id, not _id; only the listed fields).
@@ -69,10 +72,13 @@ router.get('/', async (req, res, next) => {
 router.post('/', async (req, res, next) => {
   try {
     const name = text(req.body.name);
-    if (!name) return res.status(400).json({ message: 'Name is required' });
-    const customer = await Customer.create({
-      shop: req.shopId, name, phone: text(req.body.phone), notes: text(req.body.notes)
-    });
+    const phone = cleanPhone(req.body.phone);     // saved without dashes or spaces
+    const notes = text(req.body.notes);
+
+    const problem = checkCustomerName(name) || checkOptionalPhone(phone) || checkCustomerNotes(notes);
+    if (problem) return res.status(400).json({ message: problem });
+
+    const customer = await Customer.create({ shop: req.shopId, name, phone, notes });
     res.status(201).json({ customer: customerDto(customer) });
   } catch (err) { next(err); }
 });
@@ -110,13 +116,18 @@ router.patch('/:id', async (req, res, next) => {
     if (!customer) return res.status(404).json({ message: 'Customer not found' });
 
     const { name, phone, notes, archived } = req.body;
-    if (name !== undefined) {
-      const n = text(name);
-      if (!n) return res.status(400).json({ message: 'Name cannot be empty' });
-      customer.name = n;
-    }
-    if (phone !== undefined) customer.phone = text(phone);
-    if (notes !== undefined) customer.notes = text(notes);
+    // Check every sent field first, then change the customer (so a bad field never half-saves)
+    const n = name !== undefined ? text(name) : undefined;
+    const p = phone !== undefined ? cleanPhone(phone) : undefined;
+    const nt = notes !== undefined ? text(notes) : undefined;
+    const problem = (n !== undefined && checkCustomerName(n))
+      || (p !== undefined && checkOptionalPhone(p))
+      || (nt !== undefined && checkCustomerNotes(nt));
+    if (problem) return res.status(400).json({ message: problem });
+
+    if (n !== undefined) customer.name = n;
+    if (p !== undefined) customer.phone = p;
+    if (nt !== undefined) customer.notes = nt;
     if (archived !== undefined) {
       if (typeof archived !== 'boolean') return res.status(400).json({ message: 'archived must be true or false' });
       customer.archived = archived;
@@ -145,6 +156,9 @@ router.post('/:id/entries', async (req, res, next) => {
     }
     if (!isRealDay(date)) {
       return res.status(400).json({ message: 'Enter a valid date (YYYY-MM-DD)' });
+    }
+    if (isFutureDay(date)) {
+      return res.status(400).json({ message: 'Date cannot be in the future' });
     }
     if (type === 'credit' && !note) {
       return res.status(400).json({ message: 'A reason is required for a credit' });
