@@ -90,10 +90,37 @@ function isFutureDay(date) {
   return date > todayInPakistan();
 }
 
+// True only for a real calendar day written YYYY-MM-DD (rejects 2026-02-31, 2026-13-01, 26-1-1)
+function isRealDay(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (!m) return false;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const t = new Date(Date.UTC(y, mo - 1, d));
+  return t.getUTCFullYear() === y && t.getUTCMonth() === mo - 1 && t.getUTCDate() === d;
+}
+
+// Reads the optional ?from= and ?to= (both inclusive, YYYY-MM-DD) from a query string.
+// Returns { from, to } ('' = no limit on that side) or { error: 'plain words' }.
+function readDateRange(query) {
+  // Anything that is not a plain string (?from[$gt]=x or ?from=a&from=b) is rejected, never passed on
+  const read = (v) => (v === undefined ? '' : typeof v === 'string' ? v.trim() : null);
+  const from = read(query.from);
+  const to = read(query.to);
+  if (from === null || (from && !isRealDay(from))) return { error: 'from must be a real date like 2026-11-01' };
+  if (to === null || (to && !isRealDay(to))) return { error: 'to must be a real date like 2026-11-30' };
+  if (from && to && from > to) return { error: 'from cannot be later than to' };
+  return { from, to };
+}
+
+// Whole days from date a to date b (both YYYY-MM-DD). Negative if b is before a.
+function daysBetween(a, b) {
+  return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
+}
+
 module.exports = {
   LIMITS, PHONE_RE,
   text, cleanPhone,
   checkShopName, checkPhone, checkOptionalPhone, checkPin,
   checkCustomerName, checkCustomerNotes, checkVoidReason,
-  todayInPakistan, isFutureDay
+  todayInPakistan, isFutureDay, isRealDay, readDateRange, daysBetween
 };

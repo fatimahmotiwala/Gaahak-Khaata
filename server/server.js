@@ -18,6 +18,7 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/shops', require('./routes/shops'));
 app.use('/api/customers', require('./routes/customers'));
 app.use('/api/entries', require('./routes/entries'));
+app.use('/api/dashboard', require('./routes/dashboard'));
 
 app.use(errorHandler); // always last
 
