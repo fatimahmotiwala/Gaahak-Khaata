@@ -7,9 +7,12 @@ import { isValidPhone } from './format';
 
 // Limits. The same numbers are used for maxLength on the input boxes.
 // If you change them, change the numbers in the error texts in i18n.js too.
-export const MIN_PASSWORD_LENGTH = 8;
-export const MAX_PASSWORD_LENGTH = 64;
-export const MAX_SHOP_NAME_LENGTH = 50;
+// The login secret is a numeric PIN (the request field is still called "password").
+export const MIN_PASSWORD_LENGTH = 6;
+export const MAX_PASSWORD_LENGTH = 10;
+export const MAX_SHOP_NAME_LENGTH = 75;
+export const MAX_CUSTOMER_NAME_LENGTH = 50;
+export const MAX_CUSTOMER_NOTES_LENGTH = 300;
 
 export function validateLogin({ phone, password }) {
   if (!isValidPhone(phone)) return 'errPhone';
@@ -21,9 +24,12 @@ export function validateSignup({ shopName, phone, password }) {
   const nameProblem = validateShopName(shopName);
   if (nameProblem) return nameProblem;
   if (!isValidPhone(phone)) return 'errPhone';
-  if (password.length < MIN_PASSWORD_LENGTH) return 'errPasswordShort';
-  // Basic strength rule: at least one letter and one number
-  if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) return 'errPasswordRules';
+  // PIN: digits only, 6 to 10 long
+  if (!/^\d+$/.test(password) || password.length < MIN_PASSWORD_LENGTH || password.length > MAX_PASSWORD_LENGTH) {
+    return 'errPasswordShort';
+  }
+  // The PIN may not be the phone number, or any run of digits from it (the first thing anyone would guess)
+  if (phone.replace(/[\s-]/g, '').includes(password)) return 'errPasswordRules';
   return null;
 }
 
