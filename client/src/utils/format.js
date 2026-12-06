@@ -52,6 +52,15 @@ export function isValidPhone(input) {
   return /^03\d{9}$/.test(text.replace('-', ''));
 }
 
+// Used while typing in a phone box: keeps digits only (max 11) and adds the dash by itself.
+//   "03001" -> "0300-1"      "0300-1234567" -> "0300-1234567"      "abc" -> ""
+export function typePhone(input) {
+  let digits = String(input || '').replace(/\D/g, '');
+  if (digits.startsWith('92')) digits = '0' + digits.slice(2); // pasted "+92 300..." -> "0300..."
+  digits = digits.slice(0, 11);
+  return digits.length > 4 ? `${digits.slice(0, 4)}-${digits.slice(4)}` : digits;
+}
+
 // "03001234567" -> "0300-1234567" (easier to read)
 export function formatPhone(input) {
   const p = normalizePhone(input);

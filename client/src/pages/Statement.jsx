@@ -7,7 +7,7 @@ import { useParams } from 'react-router-dom';
 import { api } from '../api';
 import { useLanguage } from '../hooks/useLanguage';
 import { formatDate, formatMoney } from '../utils/format';
-import { fill } from '../utils/text';
+import { fill, showNote } from '../utils/text';
 import LanguageOptions from '../components/LanguageOptions';
 import FlagString from '../components/FlagString';
 import { ErrorMessage, Loading } from '../components/States';
@@ -127,7 +127,7 @@ function StatementBody({ data }) {
                     </span>
                   </div>
                   <div className="entry-mid">
-                    <span className="entry-note">{row.note || t('credit')}</span>
+                    <span className="entry-note">{showNote(row.note, t) || t('credit')}</span>
                     {/* A part-paid credit: show how much it was */}
                     {row.remaining < row.amount && (
                       <span className="entry-balance muted" dir="ltr">

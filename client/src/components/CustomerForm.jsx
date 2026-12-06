@@ -7,14 +7,15 @@
 import { useState } from 'react';
 import { api } from '../api';
 import { useLanguage } from '../hooks/useLanguage';
-import { isValidPhone, normalizePhone, PHONE_MAX_LENGTH, todayISO } from '../utils/format';
+import { MAX_CUSTOMER_NAME_LENGTH, MAX_CUSTOMER_NOTES_LENGTH } from '../utils/validation';
+import { isValidPhone, normalizePhone, PHONE_MAX_LENGTH, todayISO, typePhone } from '../utils/format';
 import Field from './Field';
 
 export default function CustomerForm({ customer = null, onSaved }) {
   const { t } = useLanguage();
 
   const [name, setName] = useState(customer?.name || '');
-  const [phone, setPhone] = useState(customer?.phone || '');
+  const [phone, setPhone] = useState(typePhone(customer?.phone));
   const [notes, setNotes] = useState(customer?.notes || '');
   const [owesNothing, setOwesNothing] = useState(true); // ticked = no starting balance
   const [owed, setOwed] = useState('');
@@ -78,6 +79,7 @@ export default function CustomerForm({ customer = null, onSaved }) {
     <form onSubmit={handleSubmit} noValidate>
       <Field
         label={t('customerName')}
+        maxLength={MAX_CUSTOMER_NAME_LENGTH}
         value={name}
         onChange={(e) => setName(e.target.value)}
         autoComplete="off"
@@ -91,10 +93,11 @@ export default function CustomerForm({ customer = null, onSaved }) {
         placeholder="0300-1234567"
         maxLength={PHONE_MAX_LENGTH}
         value={phone}
-        onChange={(e) => setPhone(e.target.value)}
+        onChange={(e) => setPhone(typePhone(e.target.value))}
       />
       <Field
         label={t('notesOptional')}
+        maxLength={MAX_CUSTOMER_NOTES_LENGTH}
         value={notes}
         onChange={(e) => setNotes(e.target.value)}
         autoComplete="off"

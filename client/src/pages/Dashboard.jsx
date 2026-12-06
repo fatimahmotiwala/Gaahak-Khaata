@@ -1,5 +1,6 @@
-// The Dashboard: how much is owed in total, who owes the most, and who takes credit most often.
-// The server does the adding up (see docs/DASHBOARD_API.md); this screen only shows the numbers.
+// The Dashboard: how much is owed in total, who owes money (biggest or oldest first),
+// and how much money was collected. The server does the adding up (see docs/DASHBOARD_API.md);
+// this screen only shows the numbers.
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -13,7 +14,7 @@ import { Empty, ErrorMessage, Loading } from '../components/States';
 export default function Dashboard() {
   const { t } = useLanguage();
 
-  // ---- The summary (total, counts, top debtors) ----
+  // ---- The summary (total, counts, everyone who owes) ----
   const [summary, setSummary] = useState(null); // null = not loaded yet
   const [summaryError, setSummaryError] = useState('');
   const [summaryKey, setSummaryKey] = useState(0); // change it to ask again
@@ -48,8 +49,8 @@ export default function Dashboard() {
         <>
           <Hero summary={summary} />
           <div className="dash-cols">
-            <TopDebtors debtors={summary.topDebtors} />
-            <Frequency />
+            <Debtors debtors={summary.debtors} />
+            <Collected />
           </div>
         </>
       )}
@@ -77,43 +78,75 @@ function Hero({ summary }) {
   );
 }
 
-// The five customers who owe most. A thin bar behind each row shows the size compared with the biggest.
-function TopDebtors({ debtors }) {
+// Everyone who owes money. Two ways to order them: largest amount, or oldest unpaid debt.
+// A thin bar behind each row shows the size compared with the biggest.
+function Debtors({ debtors }) {
   const { t } = useLanguage();
+  const [sort, setSort] = useState('big'); // 'big' | 'old'
+
   const biggest = Math.max(...debtors.map((d) => Number(d.balance) || 0), 1);
+
+  // The server sends them biggest first. For "oldest", the longest-unpaid comes first.
+  const shown =
+    sort === 'old'
+      ? [...debtors].sort((a, b) => (b.oldestUnpaidDays ?? -1) - (a.oldestUnpaidDays ?? -1))
+      : debtors;
 
   return (
     <section>
       <h2 className="section-title">{t('dashTop')}</h2>
+
       {debtors.length === 0 ? (
         <Empty text={t('dashNobody')} />
       ) : (
-        <ul className="entry-list rank-list">
-          {debtors.map((d) => (
-            <li key={d.id}>
-              <Link to={`/customers/${d.id}`} className="rank-row">
-                <span className="rank-bar" style={{ width: `${((Number(d.balance) || 0) / biggest) * 100}%` }} />
-                <span className="rank-name">{d.name}</span>
-                <span className="rank-amount owe" dir="ltr">
-                  {formatMoney(d.balance)}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <>
+          <div className="sort-row" role="group" aria-label={t('dashTop')}>
+            <button type="button" className={`chip${sort === 'big' ? ' chip-on' : ''}`} aria-pressed={sort === 'big'} onClick={() => setSort('big')}>
+              {t('dashSortBig')}
+            </button>
+            <button type="button" className={`chip${sort === 'old' ? ' chip-on' : ''}`} aria-pressed={sort === 'old'} onClick={() => setSort('old')}>
+              {t('dashSortOld')}
+            </button>
+          </div>
+
+          <ul className="entry-list rank-list">
+            {shown.map((d) => (
+              <li key={d.id}>
+                <Link to={`/customers/${d.id}`} className="rank-row">
+                  <span className="rank-bar" style={{ width: `${((Number(d.balance) || 0) / biggest) * 100}%` }} />
+                  <span className="rank-name">
+                    {d.name}
+                    {d.oldestUnpaidDays !== null && d.oldestUnpaidDays !== undefined && (
+                      <span className="rank-sub muted">{unpaidText(t, d.oldestUnpaidDays)}</span>
+                    )}
+                  </span>
+                  <span className="rank-amount owe" dir="ltr">
+                    {formatMoney(d.balance)}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </section>
   );
 }
 
-// Who took credit most often, between two optional dates. Reloads when either date changes.
-function Frequency() {
+// "Unpaid for 12 days" / "Unpaid for 1 day" / "Since today"
+function unpaidText(t, days) {
+  if (days <= 0) return t('dashUnpaidToday');
+  return fill(t(days === 1 ? 'dashUnpaidDay' : 'dashUnpaidDays'), { n: days });
+}
+
+// Money that came in (payments), between two optional dates. Reloads when either date changes.
+function Collected() {
   const { t } = useLanguage();
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
 
   const requestKey = `${from}|${to}`;
-  const [result, setResult] = useState({ key: null, customers: null, error: '' });
+  const [result, setResult] = useState({ key: null, data: null, error: '' });
 
   useEffect(() => {
     let ignore = false; // a newer choice of dates replaced this request
@@ -124,10 +157,11 @@ function Frequency() {
         if (from) params.set('from', from);
         if (to) params.set('to', to);
         const query = params.toString();
-        const data = await api(`/dashboard/frequency${query ? `?${query}` : ''}`);
-        if (!ignore) setResult({ key: requestKey, customers: data.customers, error: '' });
+        const data = await api(`/dashboard/collected${query ? `?${query}` : ''}`);
+        if (!ignore) setResult({ key: requestKey, data, error: '' });
       } catch (err) {
-        if (!ignore) setResult((old) => ({ key: requestKey, customers: old.customers, error: err.message }));
+        // keep the old numbers (if any) so the card does not jump
+        if (!ignore) setResult((old) => ({ key: requestKey, data: old.data, error: err.message }));
       }
     }
     load();
@@ -139,11 +173,11 @@ function Frequency() {
 
   const loading = result.key !== requestKey;
   const error = result.key === requestKey ? result.error : '';
-  const customers = result.customers;
+  const data = result.data;
 
   return (
     <section>
-      <h2 className="section-title">{t('dashFreq')}</h2>
+      <h2 className="section-title">{t('dashCollected')}</h2>
 
       <div className="date-range">
         <Field label={t('dashFrom')} type="date" dir="ltr" max={to || todayISO()} value={from} onChange={(e) => setFrom(e.target.value)} />
@@ -162,31 +196,22 @@ function Frequency() {
         </button>
       )}
 
-      {error && !customers && <ErrorMessage message={error} onRetry={() => setFrom((f) => f)} />}
-      {!error && customers === null && <Loading />}
-      {error && customers && <p className="error" role="alert">{error}</p>}
+      {error && !data && <ErrorMessage message={error} onRetry={() => setFrom((f) => f)} />}
+      {!error && !data && <Loading />}
+      {error && data && <p className="error" role="alert">{error}</p>}
 
-      {customers &&
-        (customers.length === 0 ? (
-          <Empty text={t('dashNoCredit')} />
-        ) : (
-          // While new dates load, the old rows stay (slightly faded) so nothing jumps
-          <ul className={`entry-list rank-list${loading ? ' is-loading' : ''}`} aria-busy={loading}>
-            {customers.map((c) => (
-              <li key={c.id}>
-                <Link to={`/customers/${c.id}`} className="rank-row">
-                  <span className="rank-name">{c.name}</span>
-                  <span className="rank-right">
-                    <span className="rank-count">{fill(t(c.count === 1 ? 'dashTime' : 'dashTimes'), { n: c.count })}</span>
-                    <span className="rank-total muted" dir="ltr">
-                      {formatMoney(c.total)}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ))}
+      {data && (
+        <div className={`balance-card collected-card${loading ? ' is-loading' : ''}`} aria-busy={loading} aria-live="polite">
+          <span className="balance-amount clear" dir="ltr">
+            {formatMoney(data.totalCollected)}
+          </span>
+          <span className="dash-line">
+            {data.paymentCount === 0
+              ? t('dashNoPayments')
+              : fill(t(data.paymentCount === 1 ? 'dashPayment' : 'dashPayments'), { n: data.paymentCount })}
+          </span>
+        </div>
+      )}
     </section>
   );
 }

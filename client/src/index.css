@@ -106,7 +106,7 @@ p { margin: 0 0 8px; }
 
 /* Small rounded buttons (language, log out, close) */
 .chip {
-  min-height: 36px; padding: 4px 12px;
+  min-height: 44px; padding: 4px 14px;
   border: 1px solid currentColor; border-radius: 999px;
   background: transparent; color: inherit;
   font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
@@ -248,7 +248,10 @@ a { color: var(--plum); font-weight: 600; }
   min-height: 40px; padding: 4px 16px;
   background: transparent; border: 1px solid var(--line); border-radius: 999px;
   color: var(--ink); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+  position: relative;
 }
+/* The button looks the same, but the area that reacts to a finger is 44px tall */
+.lang-btn::after { content: ''; position: absolute; inset: -2px 0; }
 .lang-btn.active { background: var(--plum); border-color: var(--plum); color: #fff; }
 .lang-stack .lang-btn { min-height: 56px; font-size: 1.1rem; border-radius: var(--radius); margin-bottom: 8px; }
 
@@ -378,7 +381,8 @@ html[lang='ur'] .sign-text { font-family: var(--font-nastaliq); } /* only the si
 .entry-amount { font-weight: 800; }
 .entry-note { min-width: 0; overflow-wrap: anywhere; }
 .entry-balance { flex-shrink: 0; font-size: 0.9rem; }
-.entry-void { min-height: 32px; margin-top: 2px; padding: 0; font-size: 0.85rem; }
+.entry-void { position: relative; min-height: 32px; margin-top: 2px; padding: 0; font-size: 0.85rem; }
+.entry-void::after { content: ''; position: absolute; inset: -8px -12px; } /* small text, but a 48px area reacts to a finger */
 /* A voided entry stays visible but faded and struck through, with the reason in red */
 .entry-voided { opacity: 0.6; }
 .entry-voided .entry-amount, .entry-voided .entry-note { text-decoration: line-through; }
@@ -394,7 +398,7 @@ html[lang='ur'] .sign-text { font-family: var(--font-nastaliq); } /* only the si
 .share-link {
   width: 100%; min-height: var(--tap); margin-bottom: 10px; padding: 10px 12px;
   border: 2px solid var(--line); border-radius: var(--radius);
-  background: #fff; color: var(--ink); font: inherit; font-size: 0.85rem;
+  background: #fff; color: var(--ink); font: inherit; font-size: 1rem;
 }
 .share-box .action-row { margin: 0 0 6px; }
 .share-box a.btn { text-decoration: none; }
@@ -647,3 +651,20 @@ html[lang='ur'] .balance-word { font-size: 1.1rem; }
 }
 .date-range > * { min-width: 0; }
 .date-range input { width: 100%; min-width: 0; }
+
+/* Text links inside the login / signup card: same look, bigger area for a finger */
+.auth-body p.center a { position: relative; }
+.auth-body p.center a::after { content: ''; position: absolute; inset: -12px -10px; }
+
+/* Date filter above the history list */
+.history-filter { margin-bottom: 12px; }
+.history-count { margin: -4px 0 0; font-size: 0.9rem; }
+.history-count .link-button { display: inline; min-height: 0; padding: 0 4px; }
+
+/* Dashboard: sort buttons, "unpaid for N days" line, and the collected-money card */
+.sort-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.chip-on { background: var(--plum); border-color: var(--plum); color: #fff; }
+.sheet .chip-on { color: #fff; }
+.rank-sub { display: block; margin-top: 2px; font-size: 0.8rem; font-weight: 500; }
+.collected-card { min-height: 0; padding-block: 16px; }
+.collected-card.is-loading { opacity: 0.55; }
