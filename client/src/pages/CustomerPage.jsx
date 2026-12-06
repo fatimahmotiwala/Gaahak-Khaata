@@ -6,7 +6,7 @@ import { Link, useParams } from 'react-router-dom';
 import { api } from '../api';
 import { useLanguage } from '../hooks/useLanguage';
 import { formatDate, formatMoney, formatPhone, todayISO } from '../utils/format';
-import { fill } from '../utils/text';
+import { fill, showNote } from '../utils/text';
 import BottomSheet from '../components/BottomSheet';
 import CustomerForm from '../components/CustomerForm';
 import EntryForm from '../components/EntryForm';
@@ -256,7 +256,7 @@ function EntryRow({ entry, onVoid }) {
         </span>
       </div>
       <div className="entry-mid">
-        <span className="entry-note">{entry.note || (isCredit ? t('credit') : t('payment'))}</span>
+        <span className="entry-note">{showNote(entry.note, t) || (isCredit ? t('credit') : t('payment'))}</span>
         {!entry.voided && (
           <span className="entry-balance muted" dir="ltr">
             {formatMoney(entry.runningBalance)}

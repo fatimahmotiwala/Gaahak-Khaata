@@ -71,6 +71,7 @@ export default function Signup() {
         <PasswordField
           label={t('password')}
           autoComplete="new-password"
+          inputMode="numeric"
           maxLength={MAX_PASSWORD_LENGTH}
           value={password}
           onChange={(e) => setPassword(e.target.value)}

@@ -1,6 +1,6 @@
 # Share link API (what the client needs from the server)
 
-Guide Chapter 12. The client screens (the share box on the customer page, and the public statement page) are already built against this. Fatimah: please build the server routes exactly like this, or tell Prabha what changes.
+Guide Chapter 12. The server routes are built (`customers.js` share routes and `statements.js`) and the client screens work with them: tested end to end on 6 Dec 2026.
 
 Money is rupees with up to 2 decimals (`450.25`), like the other routes.
 

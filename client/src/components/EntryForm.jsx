@@ -3,11 +3,11 @@
 //   <EntryForm type="credit" customerId={id} knownReasons={[...]} onSaved={() => ...} />
 // knownReasons: reasons already written on this customer's credits (offered as buttons too).
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { useAuth } from '../hooks/useAuth';
 import { useLanguage } from '../hooks/useLanguage';
-import { rememberReason, suggestedReasons } from '../utils/reasons';
+import { suggestedReasons } from '../utils/reasons';
 import { todayISO } from '../utils/format';
 import Field from './Field';
 
@@ -25,9 +25,23 @@ export default function EntryForm({ type, customerId, knownReasons = [], onSaved
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
-  // This shop's own reasons, most used first
+  // This shop's most used reasons come from the server (the same list on every phone)
+  const [serverReasons, setServerReasons] = useState([]);
+  useEffect(() => {
+    if (!isCredit) return undefined;
+    let ignore = false;
+    api('/entries/reasons')
+      .then((data) => {
+        if (!ignore) setServerReasons(data.reasons || []);
+      })
+      .catch(() => {}); // the buttons are only a help; the form works without them
+    return () => {
+      ignore = true;
+    };
+  }, [isCredit, shop?.id]);
+
   const reasons = isCredit
-    ? suggestedReasons(shop?.id, knownReasons, STARTER_REASONS.map((key) => t(key)))
+    ? suggestedReasons(serverReasons, knownReasons, STARTER_REASONS.map((key) => t(key)))
     : [];
 
   // Only digits and one dot can be typed, so "abc" never gets in
@@ -53,7 +67,6 @@ export default function EntryForm({ type, customerId, knownReasons = [], onSaved
         method: 'POST',
         body: { type, amount: Number(amount), date, note: note.trim() },
       });
-      if (isCredit) rememberReason(shop?.id, note); // so it is offered next time
       onSaved();
     } catch (err) {
       setError(err.message);

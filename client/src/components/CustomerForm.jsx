@@ -7,6 +7,7 @@
 import { useState } from 'react';
 import { api } from '../api';
 import { useLanguage } from '../hooks/useLanguage';
+import { MAX_CUSTOMER_NAME_LENGTH, MAX_CUSTOMER_NOTES_LENGTH } from '../utils/validation';
 import { isValidPhone, normalizePhone, PHONE_MAX_LENGTH, todayISO, typePhone } from '../utils/format';
 import Field from './Field';
 
@@ -78,6 +79,7 @@ export default function CustomerForm({ customer = null, onSaved }) {
     <form onSubmit={handleSubmit} noValidate>
       <Field
         label={t('customerName')}
+        maxLength={MAX_CUSTOMER_NAME_LENGTH}
         value={name}
         onChange={(e) => setName(e.target.value)}
         autoComplete="off"
@@ -95,6 +97,7 @@ export default function CustomerForm({ customer = null, onSaved }) {
       />
       <Field
         label={t('notesOptional')}
+        maxLength={MAX_CUSTOMER_NOTES_LENGTH}
         value={notes}
         onChange={(e) => setNotes(e.target.value)}
         autoComplete="off"
