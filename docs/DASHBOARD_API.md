@@ -39,3 +39,8 @@ Screen: "Money collected" with two date boxes and a card showing the total and t
 ## Changed from the first plan
 
 The first plan had `topDebtors` (top 5) and a credit-frequency report (`/dashboard/frequency`). The server built `debtors` (everyone) and `/collected` instead, so the screen follows the server. If the team still wants the frequency report, it needs a new route and a new section on the screen.
+
+## Notes
+
+- A customer who paid in advance (balance below 0) is not in `debtors` and does not reduce `totalOutstanding`.
+- Run `node dashboard-test.js` from the `server` folder (with the server running) to check both routes.
