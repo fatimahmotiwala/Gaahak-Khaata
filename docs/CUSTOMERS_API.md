@@ -2,7 +2,7 @@
 
 Checked against `server/routes/customers.js`, `server/routes/entries.js` and the Customer / Entry models, and against what the client screens expect. Same style as AUTH_API.md.
 
-If a name or shape changes, tell Prabha and the client will change. Things the client expects that the server does **not** do yet are in `SERVER_TODO.md`.
+If a name or shape changes, tell Prabha and the client will change. Things that are still open are in `SERVER_TODO.md`.
 
 ## Rules for every route here
 
@@ -125,13 +125,29 @@ If a name or shape changes, tell Prabha and the client will change. Things the c
 - Voiding twice gives 400 ("already voided"). Another shop's entry gives 404.
 - Reply: `{ "entry": Entry }`.
 
+## Limits and checks the server enforces
+
+All in `server/utils/validate.js`. The same numbers are in `client/src/utils/validation.js`.
+
+| What | Rule |
+|---|---|
+| Customer `name` | Required, at most **50** characters |
+| Customer `notes` | At most **300** characters |
+| Customer `phone` | Optional. If sent: 11 digits starting with `03`. Dashes and spaces are removed and it is saved without dashes |
+| Entry `date` | A real calendar day, and **not in the future** (checked against Pakistan time) |
+| Void `reason` | Required, at most **100** characters |
+| Missing request body | Treated as empty, so the answer is a clear 400, not a 500 |
+
 ## Not on the server yet
 
-See `SERVER_TODO.md` for the full list. The main ones:
+See `SERVER_TODO.md`. The open items:
 
-- Maximum lengths (name, notes, reason, void reason), a maximum amount, no future dates.
-- Customer phone check (11 digits starting with `03`, saved without dashes).
-- Starting balance when adding a customer (the client currently sends a normal credit called "Previous balance").
-- `GET /api/entries/reasons` (each shop's most used reasons).
-- Dashboard routes (`DASHBOARD_API.md`) and share-link routes (`SHARE_API.md`).
-- `req.body ?? {}` in every route, so a request with no body gives a 400 and not a 500.
+- **Starting balance in one request.** When adding a customer with money already owed, the client sends two requests: `POST /api/customers`, then a credit with the note "Previous balance" (written in the language of the moment). The server keeps that note out of the quick-pick reasons.
+- **Maximum amount.** The client box allows 12 characters. The server has no upper limit on an amount.
+- **Maximum length of an entry `note`.** The client box stops at 100 characters, the server does not check it.
+
+## Related routes
+
+- Quick-pick reasons: `GET /api/entries/reasons` returns `{ "reasons": ["Ration", ...] }`, this shop's most used credit reasons (at most 10).
+- Dashboard: `DASHBOARD_API.md`.
+- Share link and the public statement: `SHARE_API.md`.
