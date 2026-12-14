@@ -1,6 +1,6 @@
 # Share link API (what the client needs from the server)
 
-Guide Chapter 12. The server routes are built (`customers.js` share routes and `statements.js`) and the client screens work with them: tested end to end on 6 Dec 2026.
+Guide Chapter 12. The server routes are built (`customers.js` share routes and `statements.js`) and the client screens work with them: tested end to end on 6 Dec 2026, and again after the integration was merged.
 
 Money is rupees with up to 2 decimals (`450.25`), like the other routes.
 
@@ -83,6 +83,10 @@ Reply `200`:
 
 - Share box (customer page): shows **Create share link**; once `customer.shareToken` exists it shows the link in a read-only box with **Copy**, **WhatsApp**, **New link** and **Turn off** (the last two ask "are you sure?" first).
 - Public page `/statement/:token`: calls `GET /api/statements/:token`. A `404` shows a friendly "this link is not valid" message. It also adds a "do not index" tag so search engines skip it.
+
+## WhatsApp button (client only)
+
+The **WhatsApp** button needs nothing from the server. It is a plain link, `https://wa.me/<92 number>?text=<message>`, built in the browser from the customer's phone (`whatsappLink` in `client/src/utils/format.js`) and the share link. It opens WhatsApp with the chat and the message ready, and the shopkeeper taps Send. WhatsApp does not let a website send a message by itself without the paid Business API.
 
 ## 4. Test list (from the guide, 12.5)
 
